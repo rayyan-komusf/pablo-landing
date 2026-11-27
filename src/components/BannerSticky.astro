@@ -74,7 +74,8 @@
 <style>
   .banner-sticky {
     position: fixed;
-    inset: 0 0 auto 0;
+    /* Debajo del banner de promo si hay uno (BannerBlackFriday deja su alto). */
+    inset: var(--promo-alto, 0px) 0 auto 0;
     z-index: 90;
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: saturate(150%) blur(12px);
@@ -85,7 +86,8 @@
 
   /* Escondido = fuera de cuadro, no display:none. Así entra deslizándose. */
   .banner-sticky[data-oculto] {
-    transform: translateY(-102%);
+    /* Sube su propio alto más el del banner de promo, para no asomarse debajo. */
+    transform: translateY(calc(-102% - var(--promo-alto, 0px)));
   }
 
   .banner-sticky__inner {

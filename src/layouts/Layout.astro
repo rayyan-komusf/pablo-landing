@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import IosInstallPrompt from "../components/IosInstallPrompt.astro";
 import SubscribeModal from "../components/SubscribeModal.astro";
-import CountdownBanner from "../components/CountdownBanner.astro";
+import BannerBlackFriday from "../components/BannerBlackFriday.astro";
 import PostHogSnippet from "../components/PostHogSnippet.astro";
 import AbTests from "../components/AbTests.astro";
 import IconExperiment from "../components/IconExperiment.astro";
@@ -15,7 +15,7 @@ import { IS_LIVE } from "../siteConfig";
 interface Props {
   title?: string;
   description?: string;
-  /** Oculta el CountdownBanner global (default false — solo landings de campaña como /webinardespues). */
+  /** Oculta el banner de promo global (BannerBlackFriday) (default false — solo landings de campaña como /webinardespues). */
   hideBanner?: boolean;
   /** Propiedad conservada para las páginas de campaña; la promoción terminó. */
   hideMoneda?: boolean;
@@ -274,7 +274,7 @@ const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
     <IconExperiment />
   </head>
   <body>
-    {!hideBanner && <CountdownBanner />}
+    {!hideBanner && <BannerBlackFriday />}
     <slot />
     <IosInstallPrompt />
     {IS_LIVE && <SubscribeModal />}

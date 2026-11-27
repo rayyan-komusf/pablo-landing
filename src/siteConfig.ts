@@ -25,6 +25,21 @@ export const FREE_TRIAL = false;
 //  con la edge function `stripe-suscripcion` y `src/lib/promoMillonaria.ts`
 //  de la app, que usan la misma ventana.
 // ============================================================
+// ============================================================
+//  BLACK FRIDAY 2026 (oferta del sol) — banner con cuenta regresiva en todas
+//  las páginas (BannerBlackFriday.astro, pedido de Rodrigo del 27-nov). Se
+//  evalúa EN EL CLIENTE: aparece y desaparece solo. Mantener igual que
+//  `app_config.oferta_sol` (desde/hasta) de la app: 27-nov 00:00 al 30-nov
+//  23:59, hora Perú.
+// ============================================================
+export const PROMO_BLACK_FRIDAY = {
+  inicioISO: '2026-11-27T00:00:00-05:00',
+  finISO: '2026-12-01T00:00:00-05:00',
+  enlace:
+    'https://usapablo.app/pricing?plan=mensual&promo=sol&continuar=1' +
+    '&utm_source=landing&utm_medium=banner&utm_campaign=blackfriday2026&utm_content=banner-superior',
+} as const;
+
 export const PROMO_MILLONARIA = {
   // FLASH en el HOME (banner + bonos en Pricing) y bonus 1-a-1: SOLO la noche
   // del webinar — aparece a las 8:40 PM y desaparece a medianoche del 23. El
