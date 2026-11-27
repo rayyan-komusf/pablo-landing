@@ -34,6 +34,11 @@ export const FREE_TRIAL = false;
 // ============================================================
 export const PROMO_BLACK_FRIDAY = {
   inicioISO: '2026-11-27T00:00:00-05:00',
+  // Rodrigo (27-nov): la cuenta regresiva anuncia que termina el 29 a
+  // medianoche y ese día se «extiende» un día más. El reloj cuenta hasta
+  // cuentaHastaISO y, al llegar, pasa solo a finISO (sin redeploy). finISO es
+  // el cierre real y coincide con app_config.oferta_sol.hasta de la app.
+  cuentaHastaISO: '2026-11-30T00:00:00-05:00',
   finISO: '2026-12-01T00:00:00-05:00',
   enlace:
     'https://usapablo.app/pricing?plan=mensual&promo=sol&continuar=1' +

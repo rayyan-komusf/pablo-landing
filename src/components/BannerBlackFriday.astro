@@ -55,8 +55,14 @@ import { PROMO_BLACK_FRIDAY } from '../siteConfig';
     text-decoration: none;
     color: #fff;
     background: linear-gradient(100deg, #0c0d26 0%, #1a1b4b 55%, #0c0d26 100%);
-    border-bottom: 2px solid #f5a623;
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(90deg, #d9480f 0%, #d9480f 50%, #3b5bdb 50%, #3b5bdb 100%) 1;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .bf-banner__texto {
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
   }
 
   .bf-banner[hidden] {
@@ -205,6 +211,38 @@ import { PROMO_BLACK_FRIDAY } from '../siteConfig';
     display: none;
   }
 
+  /* En mayúsculas el texto largo no entra en un celular: va el corto. */
+  @media (max-width: 379px) {
+    .bf-banner__oferta {
+      font-size: 13px;
+      gap: 6px;
+    }
+    .bf-banner__texto {
+      letter-spacing: 0;
+    }
+  }
+
+  @media (max-width: 339px) {
+    .bf-banner__oferta {
+      font-size: 12px;
+      gap: 5px;
+    }
+    .bf-banner__sello {
+      font-size: 10px;
+      padding: 3px 6px;
+      letter-spacing: 0.05em;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .bf-largo {
+      display: none;
+    }
+    .bf-corto {
+      display: inline;
+    }
+  }
+
   @media (max-width: 359px) {
     .bf-banner__termina,
     .bf-largo {
@@ -216,10 +254,11 @@ import { PROMO_BLACK_FRIDAY } from '../siteConfig';
   }
 </style>
 
-<script is:inline define:vars={{ bfInicio: PROMO_BLACK_FRIDAY.inicioISO, bfFin: PROMO_BLACK_FRIDAY.finISO }}>
+<script is:inline define:vars={{ bfInicio: PROMO_BLACK_FRIDAY.inicioISO, bfCuentaHasta: PROMO_BLACK_FRIDAY.cuentaHastaISO, bfFin: PROMO_BLACK_FRIDAY.finISO }}>
   (function () {
     var inicio = Date.parse(bfInicio);
     var fin = Date.parse(bfFin);
+    var cuentaHasta = Date.parse(bfCuentaHasta);
     var banner = document.getElementById('bf-banner');
     if (!banner) return;
 
@@ -249,7 +288,9 @@ import { PROMO_BLACK_FRIDAY } from '../siteConfig';
       var ahora = Date.now();
       if (ahora < inicio || ahora >= fin) { apagar(); return false; }
 
-      var total = Math.floor((fin - ahora) / 1000);
+      // Primero cuenta hasta el cierre anunciado; pasado ese, hasta el real.
+      var objetivo = ahora < cuentaHasta ? cuentaHasta : fin;
+      var total = Math.floor((objetivo - ahora) / 1000);
       var d = Math.floor(total / 86400);
       diasCelda.hidden = d === 0;
       dias.textContent = String(d);
