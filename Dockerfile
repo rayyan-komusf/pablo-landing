@@ -10,6 +10,11 @@ ARG PUBLIC_CHANCHA_ENDPOINT
 ARG PUBLIC_FORM_ENDPOINT
 ARG PUBLIC_POSTHOG_KEY
 ARG PUBLIC_POSTHOG_HOST
+# API de Pablo (Go) y web app. Sin valor: https://api.usapablo.com y
+# https://usapablo.app. PUBLIC_MONEDA_ACTIVA=1 enciende el pop-up de la moneda.
+ARG PUBLIC_PABLO_API_URL
+ARG PUBLIC_PABLO_APP_URL
+ARG PUBLIC_MONEDA_ACTIVA
 # Pixels de anuncios: SIN valor por defecto a propósito. Solo el build de
 # producción los recibe, así local/staging/previews no mandan eventos falsos a
 # Meta ni a TikTok (ver src/components/MetaPixel.astro).
@@ -21,6 +26,9 @@ ENV NOTION_API_KEY=$NOTION_API_KEY \
     PUBLIC_FORM_ENDPOINT=$PUBLIC_FORM_ENDPOINT \
     PUBLIC_POSTHOG_KEY=$PUBLIC_POSTHOG_KEY \
     PUBLIC_POSTHOG_HOST=$PUBLIC_POSTHOG_HOST \
+    PUBLIC_PABLO_API_URL=$PUBLIC_PABLO_API_URL \
+    PUBLIC_PABLO_APP_URL=$PUBLIC_PABLO_APP_URL \
+    PUBLIC_MONEDA_ACTIVA=$PUBLIC_MONEDA_ACTIVA \
     PUBLIC_META_PIXEL_ID=$PUBLIC_META_PIXEL_ID \
     PUBLIC_TIKTOK_PIXEL_ID=$PUBLIC_TIKTOK_PIXEL_ID
 
