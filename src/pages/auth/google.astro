@@ -1,0 +1,94 @@
+---
+/**
+ * Vuelta de «Continuar con Google» (return_url del flujo web de la API).
+ *
+ * La API (GET /v1/auth/google/callback) redirige aquí con el resultado en el
+ * FRAGMENT: `#ticket=…` o `#error=cancelado|expirado|error`. Se canjea el
+ * ticket con el `code_verifier` que guardó esta pestaña al empezar
+ * (POST /v1/auth/google/exchange), se guarda la sesión y se vuelve a la página
+ * de origen (por defecto /onboarding) con `pablo_google_volvio` = "1" | "error"
+ * en sessionStorage, que el onboarding usa para elegir el paso.
+ *
+ * Requiere que `https://www.usapablo.com/auth/google` (y la variante sin www si
+ * se usa) esté en GOOGLE_AUTH_RETURN_URLS de la API.
+ */
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Entrando con Google · Pablo</title>
+  </head>
+  <body>
+    <main aria-live="polite">
+      <img src="/onboarding/images/pablo/pablo-logo.png" alt="Pablo" width="64" height="64" />
+      <h1>Entrando con Google…</h1>
+      <p>Un segundo, estamos preparando tu cuenta.</p>
+    </main>
+    <script>
+      import { canjearGoogle, esApiError } from "../../lib/pabloApi";
+
+      const hash = new URLSearchParams(location.hash.slice(1));
+      // El ticket no debe quedar en la barra ni en el historial.
+      history.replaceState(null, "", location.pathname);
+
+      let volverA = "/onboarding";
+      try {
+        const guardado = sessionStorage.getItem("pablo_google_volver_a") || "";
+        sessionStorage.removeItem("pablo_google_volver_a");
+        if (guardado.startsWith("/") && !guardado.startsWith("//")) volverA = guardado;
+      } catch {
+        /* sin storage: al onboarding */
+      }
+
+      const MENSAJES: Record<string, string> = {
+        cancelado: "Cancelaste el inicio con Google. Puedes intentarlo de nuevo o seguir con tu correo.",
+        expirado: "El inicio con Google tardó demasiado. Inténtalo de nuevo.",
+        INVALID_TICKET: "El inicio con Google venció. Inténtalo de nuevo.",
+        ACCOUNT_LINK_REQUIRED: "Ya tienes una cuenta con ese correo. Continúa con tu correo y tu contraseña.",
+        GOOGLE_EMAIL_NOT_VERIFIED: "Tu correo de Google no está verificado. Continúa con tu correo.",
+        ACCOUNT_DISABLED: "Tu cuenta está desactivada. Escríbenos por WhatsApp y te ayudamos.",
+      };
+
+      function volver(ok: boolean, mensaje?: string) {
+        try {
+          sessionStorage.setItem("pablo_google_volvio", ok ? "1" : "error");
+          if (!ok) sessionStorage.setItem("pablo_google_error", mensaje || "No pudimos entrar con Google. Prueba con tu correo.");
+        } catch {
+          /* sin storage: el onboarding arranca normal */
+        }
+        location.replace(volverA);
+      }
+
+      (async () => {
+        const ticket = hash.get("ticket");
+        if (!ticket) {
+          const error = hash.get("error") || "error";
+          try { (window as any).posthog?.capture?.("onboarding_google_error", { error }); } catch { /* sin métricas */ }
+          volver(false, MENSAJES[error]);
+          return;
+        }
+        try {
+          const s = await canjearGoogle(ticket);
+          try {
+            sessionStorage.setItem("pablo_google_registro", JSON.stringify({ user_id: s.user_id, new_user: s.new_user === true }));
+          } catch {
+            /* sin storage: sin medición del registro */
+          }
+          volver(true);
+        } catch (e) {
+          volver(false, esApiError(e) ? MENSAJES[e.code] || e.message : undefined);
+        }
+      })();
+    </script>
+  </body>
+</html>
+<style>
+  :global(body) { margin: 0; background: #eeebfa; color: #2b2c64; font: 16px/1.5 system-ui, sans-serif; min-height: 100dvh; display: grid; place-items: center; }
+  main { box-sizing: border-box; width: min(440px, calc(100% - 32px)); margin: 24px auto; padding: 28px; background: white; border: 2px solid #dedbec; border-radius: 20px; box-shadow: 0 4px 0 #dedbec; text-align: center; }
+  h1 { font-size: 24px; }
+</style>

@@ -166,7 +166,7 @@ const REGISTRO = "/onboarding?utm_source=estudiante&utm_medium=landing&utm_campa
     try {
       const res = await fetch(ENDPOINT_ESTUDIANTE, { signal: AbortSignal.timeout(10_000), cache: "no-store" });
       const body = await res.json();
-      disponible = res.ok && body.disponible === true;
+      disponible = res.ok && body.available === true;
     } catch { disponible = false; }
     if (campos) campos.disabled = !disponible;
     if (disponibilidad) disponibilidad.textContent = disponible ? "Solicitudes abiertas. La aprobación requiere revisión del equipo." : "Las solicitudes estarán disponibles pronto. Vuelve a intentarlo más tarde.";
@@ -316,18 +316,18 @@ const REGISTRO = "/onboarding?utm_source=estudiante&utm_medium=landing&utm_campa
     }
 
     const datos = new FormData();
-    datos.append("correo_registrado", correoRegistrado);
-    datos.append("correo_edu", correoEdu);
-    datos.append("acepto_datos", "true");
-    datos.append("origen", origen());
-    datos.append("carne", carne, carne.name);
+    datos.append("registered_email", correoRegistrado);
+    datos.append("edu_email", correoEdu);
+    datos.append("accept_data", "true");
+    datos.append("origin", origen());
+    datos.append("card", carne, carne.name);
 
     try {
       const res = await fetch(ENDPOINT_ESTUDIANTE, { method: "POST", body: datos, signal: AbortSignal.timeout(60_000) });
       const cuerpo = await res.json().catch(() => ({}));
       if (!res.ok || cuerpo.ok !== true) {
         if (formErrorMsg) {
-          formErrorMsg.textContent = cuerpo?.error || "No pudimos enviar tu solicitud. Inténtalo de nuevo.";
+          formErrorMsg.textContent = cuerpo?.error?.message || "No pudimos enviar tu solicitud. Inténtalo de nuevo.";
           formErrorMsg.hidden = false;
         }
         restaurarBoton();

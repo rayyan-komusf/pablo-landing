@@ -6,7 +6,7 @@ async function isolate(page) {
  await page.addInitScript(() => { if(location.hostname !== '127.0.0.1') return; localStorage.setItem('pablo_intro_vista','1'); sessionStorage.setItem('pablo_sesion_tokens',JSON.stringify({access_token:'test-access',refresh_token:'test-refresh'})); });
  await page.route('**/*', route => {
   const url=new URL(route.request().url());
-  if(url.hostname==='127.0.0.1')return route.continue();
+  if(url.hostname==='127.0.0.1')return route.continue(); if (url.pathname === '/v1/auth/handoff') return route.fulfill({ json: { ticket: 'test-ticket', expires_at: '2030-01-01T00:00:00Z' } }); if (url.pathname === '/v1/auth/providers') return route.fulfill({ json: { password: true, google: { web: false, ios: false, android: false }, apple: false } });
   if(['usapablo.app','localhost'].includes(url.hostname))return route.fulfill({contentType:'text/html',body:'App checkout test'});
   return route.abort();
  });
@@ -51,7 +51,7 @@ for(const variant of ['control','test']) {
    await page.evaluate(plan=>{sessionStorage.setItem('pablo_plan_elegido',plan);window.pabloGoTo('step-cuenta-pago')},plan);
    await page.getByRole('button',{name:'Continuar a WHOP',exact:true}).click();
    await expect(page).toHaveURL(new RegExp('/auth/sesion\\?plan='+plan));
-   expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('access_token')).toBe('test-access');
+   expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('ticket')).toBe('test-ticket');
    expect(state.forbidden).toEqual([]);expect(state.errors).toEqual([]);
   });
  }

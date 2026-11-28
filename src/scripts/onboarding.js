@@ -19,6 +19,7 @@ const STEP_ORDER = [
   "entry", // ¡Hola! Soy Pablo · Empezar gratis
   "step-cuenta", // Crea tu cuenta: Google o correo
   "step-cuenta-password", // Cuenta con correo (solo si elige correo)
+  "step-cuenta-codigo", // Código de 6 dígitos que abre la sesión (solo con correo)
   "step-hace-1", // Lo que hace Pablo 1/3: anota gastos
   "step-hace-2", // Lo que hace Pablo 2/3: en qué se va tu plata
   "step-hace-3", // Lo que hace Pablo 3/3: metas
@@ -88,6 +89,7 @@ const STEP_FLAGS = {
   "step-18": { showTopbar: true, showSkip: false },
   "step-18b": { showTopbar: true, showSkip: false },
   "step-cuenta-password": { showTopbar: true, showSkip: false },
+  "step-cuenta-codigo": { showTopbar: true, showSkip: false },
   "step-cuenta-pago": { showTopbar: true, showSkip: false },
   // v2 (Figma: «Saltar» arriba en todas menos Bienvenida y Armando tu plan)
   "step-cuenta": { showTopbar: true, showSkip: true },

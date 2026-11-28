@@ -74,11 +74,13 @@ test('cada página declara su propia URL canónica', async ({ page }) => {
 });
 
 // Link de afiliado (usapablo.com/?a=…): sin Gratis y CTAs a /planes, con
-// «Te recomendó …» si el afiliado está autorizado (RPC afiliado_publico).
+// «Te recomendó …» si el afiliado está autorizado (GET /v1/public/affiliates/{code}).
 test('afiliado: sin Gratis, CTAs a /planes y aviso con su nombre', async ({ page }) => {
-  await page.route(/rpc\/afiliado_publico/, route => {
-    const { p_codigo } = route.request().postDataJSON();
-    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(p_codigo === 'maria.p_23' ? 'María' : null) });
+  await page.route(/\/v1\/public\/affiliates\//, route => {
+    const codigo = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop());
+    return codigo === 'maria.p_23'
+      ? route.fulfill({ json: { name: 'María' } })
+      : route.fulfill({ status: 404, json: { error: { code: 'AFFILIATE_NOT_FOUND', message: 'No existe.' } } });
   });
   await page.goto('/?a=maria.p_23');
   await expect(page.locator('[data-afiliado-aviso]')).toHaveText(/Te recomendó\s+María/);
@@ -93,7 +95,7 @@ test('afiliado: sin Gratis, CTAs a /planes y aviso con su nombre', async ({ page
 });
 
 test('afiliado no autorizado: sin Gratis pero sin aviso', async ({ page }) => {
-  await page.route(/rpc\/afiliado_publico/, route => route.fulfill({ contentType: 'application/json', body: 'null' }));
+  await page.route(/\/v1\/public\/affiliates\//, route => route.fulfill({ status: 404, json: { error: { code: 'AFFILIATE_NOT_FOUND', message: 'No existe.' } } }));
   await page.goto('/?a=intruso');
   await expect(page.locator('#hero-cta-btn')).toHaveText(/Empieza ahora · S\/20 al mes/i);
   await page.waitForTimeout(300);

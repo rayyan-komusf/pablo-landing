@@ -11,7 +11,7 @@ async function setup(page, withSession = false) {
   }, withSession);
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.hostname === '127.0.0.1') return route.continue();
+    if (url.hostname === '127.0.0.1') return route.continue(); if (url.pathname === '/v1/auth/handoff') return route.fulfill({ json: { ticket: 'test-ticket', expires_at: '2030-01-01T00:00:00Z' } }); if (url.pathname === '/v1/auth/providers') return route.fulfill({ json: { password: true, google: { web: false, ios: false, android: false }, apple: false } });
     if (['usapablo.app', 'localhost'].includes(url.hostname)) return route.fulfill({contentType:'text/html',body:'<h1>App de prueba</h1>'});
     return route.abort();
   });
@@ -35,7 +35,7 @@ test('existing landing session is preserved for app checkout',async({page})=>{
  await page.locator('#pricing-monthly-cta').click();
  await expect(page).toHaveURL(/usapablo.app\/auth\/sesion\?plan=mensual/);
  const url = new URL(page.url());expect(url.searchParams.get('access_token')).toBe(null);
- expect(new URLSearchParams(url.hash.slice(1)).get('access_token')).toBe('test-access');
+ expect(new URLSearchParams(url.hash.slice(1)).get('ticket')).toBe('test-ticket');
  expect(state.bad).toEqual([]);
 });
 test('home has WHOP FAQ, no trial or coin promotion',async({page})=>{

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // Experimento A/B de Gratis en el onboarding (Sandra 9-nov-2026): flag de
 // PostHog `onboarding-gratis` con variantes control y sin_gratis. sin_gratis
 // esconde Gratis como al afiliado; la pauta (y el afiliado) quedan fuera del
-// experimento. El registro manda la variante en atribucion.ab.
+// experimento. El registro manda la variante en attribution.ab (API de Go).
 //
 // PostHog no carga en las pruebas (sin red): se reemplaza por uno de mentira
 // que asigna la variante pedida y anota qué flags se leyeron.
@@ -28,13 +28,13 @@ async function sinRed(page) {
   page.on('pageerror', e => errores.push(e.message));
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
-    if (url.hostname === '127.0.0.1') return route.continue();
+    if (url.hostname === '127.0.0.1') return route.continue(); if (url.pathname === '/v1/auth/handoff') return route.fulfill({ json: { ticket: 'test-ticket', expires_at: '2030-01-01T00:00:00Z' } }); if (url.pathname === '/v1/auth/providers') return route.fulfill({ json: { password: true, google: { web: false, ios: false, android: false }, apple: false } });
     if (['usapablo.app', 'localhost'].includes(url.hostname) && url.pathname === '/auth/sesion') {
       return route.fulfill({ contentType: 'text/html', body: '<p>Puente de sesión de prueba</p>' });
     }
-    if (url.pathname.endsWith('/auth/v1/signup')) {
+    if (url.pathname === '/v1/auth/signup') {
       signups.push(route.request().postDataJSON());
-      return route.fulfill({ json: { access_token: 'test-access', refresh_token: 'test-refresh', user: { id: 'test-user' } } });
+      return route.fulfill({ status: 201, json: { user_id: 'test-user', verification_required: true, code_sent: true } });
     }
     return route.abort();
   });
@@ -108,18 +108,18 @@ async function registrarse(page) {
   await page.locator('#cuenta-nombre').fill('Prueba AB');
   await page.locator('#cuenta-correo').fill('prueba-ab@example.test');
   await page.locator('#cuenta-password').fill('test-pass-123');
-  await page.evaluate(() => { window.pabloCuentaAsegurarSesion = async () => ({ access_token: 'test-access', refresh_token: 'test-refresh' }); });
   await page.locator('#cuenta-crear-btn').click();
 }
 
 for (const variante of ['sin_gratis', 'control']) {
-  test(`el registro guarda la variante ${variante} en atribucion.ab`, async ({ page }) => {
+  test(`el registro guarda la variante ${variante} en attribution.ab`, async ({ page }) => {
     const red = await sinRed(page);
     await conPosthog(page, variante);
     await registrarse(page);
     await expect.poll(() => red.signups.length).toBe(1);
-    expect(red.signups[0].data.atribucion.ab).toBe(`onboarding-gratis:${variante}`);
-    expect(red.signups[0].data.registro_origen).toBe('onboarding');
+    expect(red.signups[0].attribution.ab).toBe(`onboarding-gratis:${variante}`);
+    expect(red.signups[0].source).toBe('onboarding');
+    expect(red.signups[0].first_name).toBe('Prueba');
     expect(red.errores).toEqual([]);
   });
 }
@@ -162,7 +162,7 @@ test('sin_gratis: «Ahora no, entrar a mi cuenta» lleva a la app con la cuenta 
   await enlace(page, 'step-18b').click();
   await destino;
   expect(page.url()).not.toContain('codigo=');
-  expect(page.url()).toContain('access_token=test-access');
+  expect(page.url()).toContain('ticket=test-ticket');
   expect(errores).toEqual([]);
 });
 
@@ -181,7 +181,7 @@ test('sin_gratis: en Premium (onboarding v2) la salida discreta y «Saltar» ent
   await page.waitForTimeout(800); // fin de la transición de pantalla
   await page.locator('#topbarSkip').click();
   await destino;
-  expect(page.url()).toContain('access_token=test-access');
+  expect(page.url()).toContain('ticket=test-ticket');
   expect(errores).toEqual([]);
 });
 
@@ -230,5 +230,5 @@ test('el registro desde la pauta no lleva variante', async ({ page }) => {
   await page.goto('/?utm_source=facebook&utm_medium=paid&utm_campaign=prueba');
   await registrarse(page);
   await expect.poll(() => red.signups.length).toBe(1);
-  expect(red.signups[0].data.atribucion?.ab).toBeUndefined();
+  expect(red.signups[0].attribution?.ab).toBeUndefined();
 });

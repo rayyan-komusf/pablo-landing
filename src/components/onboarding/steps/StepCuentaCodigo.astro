@@ -1,0 +1,209 @@
+<!-- Registro con correo (2/2): verificación del correo por código.
+     El step anterior creó la cuenta (POST /v1/auth/signup), que NO da sesión
+     y manda un código de 6 dígitos al correo (vale 15 min, 5 intentos). Aquí
+     el usuario lo escribe; POST /v1/auth/email/verify abre la sesión y el
+     onboarding sigue. "Reenviar" (POST /v1/auth/email/resend) con cooldown de
+     60 s, el mismo límite de la API (1 por minuto por correo). -->
+<section class="step !pb-0" data-step="step-cuenta-codigo" aria-label="Verifica tu correo" aria-hidden="true">
+  <div class="fuente-header">
+    <div class="fuente-header__inner">
+      <div class="fuente-pablo" data-pablo-anclaje data-pose="anotando"></div>
+      <div class="speech-bubble speech-bubble--side">
+        Te envié un código a tu correo. Escríbelo aquí para confirmar que eres tú
+      </div>
+    </div>
+  </div>
+
+  <div class="fuente-body flex-1 flex flex-col w-full mx-auto px-5 max-md:px-4 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden vcenter">
+    <div class="cuenta-form">
+      <label class="v2-etiqueta" for="codigo-input">Código de 6 dígitos</label>
+      <input
+        id="codigo-input"
+        class="cuenta-input cuenta-input--codigo"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        placeholder="······"
+        maxlength="6"
+        oninput="pabloCodigoInput(this)"
+        onkeydown="if(event.key==='Enter')pabloCodigoVerificar()"
+      />
+      <p class="cuenta-hint v2-hint" id="codigo-hint">Revisa tu bandeja de entrada (y el spam, por si acaso).</p>
+      <p class="cuenta-error" id="codigo-error" role="alert"></p>
+      <button type="button" class="cuenta-link" id="codigo-reenviar" onclick="pabloCodigoReenviar()">
+        ¿No te llegó? Reenviar código
+      </button>
+    </div>
+  </div>
+
+  <footer class="duo-footer cta-footer">
+    <button
+      id="codigo-verificar-btn"
+      class="btn-primary btn-continue disabled"
+      disabled
+      onclick="pabloCodigoVerificar()"
+      aria-label="Verificar mi correo"
+    >
+      Verificar y continuar
+    </button>
+  </footer>
+
+  <script is:inline>
+    (function () {
+      var COOLDOWN_S = 60;
+      var verificando = false;
+      var cooldownHasta = 0;
+      var cooldownTimer = null;
+
+      function api() {
+        return window.pabloApi || null;
+      }
+      function correo() {
+        return sessionStorage.getItem("pablo_cuenta_correo") || "";
+      }
+      function mostrarError(msg) {
+        var el = document.getElementById("codigo-error");
+        if (el) {
+          el.textContent = msg;
+          el.classList.add("visible");
+        }
+      }
+      function limpiarError() {
+        document.getElementById("codigo-error")?.classList.remove("visible");
+      }
+      function setHint(texto) {
+        var hint = document.getElementById("codigo-hint");
+        if (hint) hint.textContent = texto;
+      }
+      function setBoton(texto, deshabilitado) {
+        var btn = document.getElementById("codigo-verificar-btn");
+        if (!btn) return;
+        btn.textContent = texto;
+        btn.classList.toggle("disabled", deshabilitado);
+        if (deshabilitado) btn.setAttribute("disabled", "");
+        else btn.removeAttribute("disabled");
+      }
+
+      function pintarCooldown() {
+        var link = document.getElementById("codigo-reenviar");
+        if (!link) return;
+        var falta = Math.ceil((cooldownHasta - Date.now()) / 1000);
+        if (falta > 0) {
+          link.setAttribute("disabled", "");
+          link.textContent = "Reenviar código en " + falta + "s";
+        } else {
+          link.removeAttribute("disabled");
+          link.textContent = "¿No te llegó? Reenviar código";
+          if (cooldownTimer) {
+            clearInterval(cooldownTimer);
+            cooldownTimer = null;
+          }
+        }
+      }
+      function arrancarCooldown(segundos) {
+        cooldownHasta = Date.now() + (segundos || COOLDOWN_S) * 1000;
+        if (!cooldownTimer) cooldownTimer = setInterval(pintarCooldown, 1000);
+        pintarCooldown();
+      }
+
+      /* La llama el step de la contraseña al entrar aquí, con el resultado
+       * del primer envío: personaliza el hint y arma el cooldown. Si el correo
+       * no salió (code_sent: false) el reenvío queda disponible al toque. */
+      window.pabloCodigoArrancar = function (envio) {
+        var input = document.getElementById("codigo-input");
+        if (input) input.value = "";
+        window.onboarding?.gateCta("step-cuenta-codigo", false);
+        limpiarError();
+        if (envio && envio.ok) {
+          setHint("Lo enviamos a " + (correo() || "tu correo") + ". Revisa también el spam.");
+          arrancarCooldown();
+        } else {
+          setHint("Tu cuenta está creada, pero no pudimos enviarte el código. Toca «Reenviar código».");
+          cooldownHasta = 0;
+          pintarCooldown();
+        }
+      };
+
+      window.pabloCodigoInput = function (el) {
+        el.value = el.value.replace(/\D/g, "").slice(0, 6);
+        limpiarError();
+        var listo = el.value.length === 6;
+        window.onboarding?.gateCta("step-cuenta-codigo", listo);
+        if (listo) el.blur();
+      };
+
+      window.pabloCodigoReenviar = async function () {
+        if (Date.now() < cooldownHasta) return;
+        var a = api();
+        if (!a || !correo()) {
+          mostrarError("No encontramos tu correo. Vuelve atrás y escríbelo de nuevo.");
+          return;
+        }
+        limpiarError();
+        arrancarCooldown();
+        var ok = true;
+        try {
+          await a.reenviarCodigo(correo());
+          setHint("Código nuevo enviado a " + correo() + ". Revisa también el spam.");
+        } catch (e) {
+          ok = false;
+          if (a.esApiError(e, "RATE_LIMITED")) {
+            var espera = Number(e.details && e.details.retry_after) || COOLDOWN_S;
+            arrancarCooldown(espera);
+          }
+          mostrarError((e && e.message) || "No pudimos reenviar el código, intenta de nuevo.");
+        }
+        window.pabloTrack?.("onboarding_codigo_reenviado", { ok: ok });
+      };
+
+      window.pabloCodigoVerificar = async function () {
+        if (verificando) return;
+        var codigo = document.getElementById("codigo-input")?.value || "";
+        if (!/^\d{6}$/.test(codigo)) {
+          mostrarError("El código son los 6 dígitos del correo.");
+          return;
+        }
+        var a = api();
+        if (!a || !correo()) {
+          mostrarError("No encontramos tu correo. Vuelve atrás y escríbelo de nuevo.");
+          return;
+        }
+
+        verificando = true;
+        limpiarError();
+        setBoton("Verificando…", true);
+        try {
+          await a.verificarCorreo(correo(), codigo);
+        } catch (e) {
+          var msg = a.esApiError(e, "INVALID_CODE")
+            ? "Ese código no es correcto o ya venció. Revísalo o pide uno nuevo."
+            : a.esApiError(e, "CODE_LOCKED")
+              ? "Hubo demasiados intentos con ese código. Pide uno nuevo con «Reenviar código»."
+              : (e && e.message) || "No pudimos verificar el código, intenta de nuevo.";
+          if (a.esApiError(e, "CODE_LOCKED")) {
+            cooldownHasta = 0;
+            pintarCooldown();
+          }
+          mostrarError(msg);
+          verificando = false;
+          setBoton("Verificar y continuar", false);
+          return;
+        }
+
+        window.pabloTrack?.("onboarding_correo_verificado", {
+          plan: sessionStorage.getItem("pablo_plan_elegido") || "anual",
+        });
+        if (window.fbq) window.fbq("trackCustom", "CorreoVerificado", {});
+        // El apellido no va en el alta: se guarda ahora con la sesión (no bloquea).
+        var apellido = sessionStorage.getItem("pablo_cuenta_apellido") || "";
+        if (apellido) void a.guardarApellido(apellido);
+        setBoton("¡Listo!", true);
+        verificando = false;
+        window.pabloNext?.();
+        setTimeout(function () {
+          setBoton("Verificar y continuar", false);
+        }, 600);
+      };
+    })();
+  </script>
+</section>

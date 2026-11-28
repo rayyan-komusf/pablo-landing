@@ -1,7 +1,7 @@
 ---
 import { WEBINAR_MANDAMIENTOS as W } from '../../siteConfig';
 // Formulario de registro al webinar: guarda el contacto en Brevo vía la
-// edge function registro-webinar y redirige a la página de gracias
+// API de Pablo (POST /v1/public/webinars/{slug}/register) y redirige a la página de gracias
 // (que muestra el link del grupo de WhatsApp).
 
 const horaChip = W.horaConfirmada ? W.horaTexto : 'Hora por confirmar';
@@ -240,6 +240,9 @@ const horaChip = W.horaConfirmada ? W.horaTexto : 'Hora por confirmar';
 
 <script>
   import { WEBINAR_MANDAMIENTOS as W } from '../../siteConfig';
+  import { api, esApiError } from '../../lib/pabloApi';
+
+  const RUTA = `/v1/public/webinars/${W.slug}/register`;
 
   const form = document.getElementById('wm-form') as HTMLFormElement | null;
   const inputNombre = document.getElementById('wm-nombre') as HTMLInputElement | null;
@@ -292,23 +295,13 @@ const horaChip = W.horaConfirmada ? W.horaTexto : 'Hora por confirmar';
     }
 
     try {
-      let res = await fetch(W.formEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nombre, email, whatsapp }),
-      });
-      // Si falla con WhatsApp (p. ej. número ya usado por otro contacto
-      // en Brevo), reintenta sin el número: el correo es lo esencial.
-      if (!res.ok && whatsapp) {
-        res = await fetch(W.formEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nombre, email, whatsapp: '' }),
-        });
-      }
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(data?.error ?? 'No pudimos registrarte, intenta de nuevo.');
+      try {
+        await api(RUTA, { method: 'POST', body: whatsapp ? { name: nombre, email, whatsapp } : { name: nombre, email } });
+      } catch (err) {
+        // Si falla por el WhatsApp (número inválido), reintenta sin el
+        // número: el correo es lo esencial.
+        if (!whatsapp || !esApiError(err, 'INVALID_WHATSAPP')) throw err;
+        await api(RUTA, { method: 'POST', body: { name: nombre, email } });
       }
 
       // Guardar el lead para prellenar en próximas visitas

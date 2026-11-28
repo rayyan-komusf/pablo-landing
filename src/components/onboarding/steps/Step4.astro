@@ -92,8 +92,10 @@
 
 <script>
   // ─── Demo interactivo del chat (step-4) ────────────────────────────
-  const ENDPOINT =
-    "https://mezpfnagkubumzbromsh.supabase.co/functions/v1/demo-analizar-gasto";
+  // POST /v1/public/demo/expense {type: text|image|audio, text?, data_base64?}
+  // (sin sesión; límite por IP y tope diario en la API). Si falla, el texto
+  // cae al análisis local de abajo.
+  import { api, escaparHtml } from "../../../lib/pabloApi";
 
   const $ = (id: string) => document.getElementById(id)!;
   const chat = $("waChat");
@@ -217,6 +219,9 @@
     recarga: ["Servicios", "💡"], alquiler: ["Vivienda", "🏠"],
   };
 
+  /** Tipos del demo en la API (en inglés). */
+  const TIPO_API: Record<string, string> = { texto: "text", imagen: "image", audio: "audio" };
+
   function analisisLocal(texto: string) {
     const monto = texto.match(/(\d+(?:[.,]\d{1,2})?)/)?.[1]?.replace(",", ".") ?? null;
     const t = texto.toLowerCase();
@@ -255,13 +260,26 @@
     escribiendo(true);
     let resultado: any = null;
     try {
-      const r = await fetch(ENDPOINT, {
+      const cuerpo: Record<string, string> = { type: TIPO_API[payload.tipo as string] ?? "text" };
+      if (payload.texto) cuerpo.text = String(payload.texto).slice(0, 500);
+      if (payload.datosBase64) cuerpo.data_base64 = String(payload.datosBase64);
+      const r = await api<{ ok: boolean; expense?: any }>("/v1/public/demo/expense", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(15000),
+        body: cuerpo,
+        signal: AbortSignal.timeout(20000),
       });
-      if (r.ok) resultado = (await r.json()).resultado;
+      const g = r?.expense;
+      if (g && typeof g.is_expense === "boolean") {
+        resultado = {
+          es_gasto: g.is_expense,
+          monto: typeof g.amount === "number" ? g.amount : null,
+          moneda: g.currency || "S/",
+          descripcion: g.description ?? "",
+          categoria: g.category,
+          emoji: g.emoji,
+          comentario: g.comment,
+        };
+      }
     } catch {
       /* respaldo abajo */
     }
@@ -282,15 +300,16 @@
 
     if (resultado.es_gasto && resultado.monto != null) {
       const monto = Number(resultado.monto).toFixed(2);
+      // Textos del modelo escapados: se pintan con innerHTML.
       burbuja(
-        `✅ <b>¡Gasto registrado!</b><br>${resultado.emoji ?? "📦"} ${resultado.categoria ?? "Otros"} · <b>${resultado.moneda ?? "S/"} ${monto}</b><br>📝 ${resultado.descripcion ?? ""}`,
+        `✅ <b>¡Gasto registrado!</b><br>${escaparHtml(resultado.emoji ?? "📦")} ${escaparHtml(resultado.categoria ?? "Otros")} · <b>${escaparHtml(resultado.moneda ?? "S/")} ${monto}</b><br>📝 ${escaparHtml(resultado.descripcion ?? "")}`,
         "in"
       );
-      if (resultado.comentario) setTimeout(() => burbuja(resultado.comentario, "in"), 500);
+      if (resultado.comentario) setTimeout(() => burbuja(escaparHtml(resultado.comentario), "in"), 500);
       habilitarContinuar();
       (window as any).pabloTrack?.("demo_gasto_analizado", { tipo: payload.tipo });
     } else {
-      burbuja(resultado.comentario ?? "¿Me cuentas qué compraste? 😊", "in");
+      burbuja(resultado.comentario ? escaparHtml(resultado.comentario) : "¿Me cuentas qué compraste? 😊", "in");
       (window as any).pabloTrack?.("demo_gasto_no_detectado", { tipo: payload.tipo });
     }
     analizando = false;

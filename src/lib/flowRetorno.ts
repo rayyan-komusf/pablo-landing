@@ -1,6 +1,6 @@
-export const FLOW_SESION_KEY = "pablo_sesion_tokens";
+import { appUrl, CLAVE_SESION_ONBOARDING, irConPase } from "./pabloApi.ts";
 
-type Sesion = { access_token: string; refresh_token: string };
+export const FLOW_SESION_KEY = CLAVE_SESION_ONBOARDING;
 export type ConfirmacionFlow = {
   ok?: boolean; error?: string; en_trial?: boolean; periodo_gratis?: boolean;
   pago_pendiente?: boolean; cobro_pendiente?: boolean; acceso_bloqueado?: boolean;
@@ -15,11 +15,12 @@ export function mensajeConfirmacionFlow(_res: ConfirmacionFlow): { titulo: strin
   return { titulo: "Revisa tu suscripción", detalle: "Consulta el estado verificado de tu cuenta en Facturación de Pablo." };
 }
 
-/** El fragmento instala la sesión en la app sin enviarla en peticiones HTTP. */
-export function urlAppTrasFlow(): string {
-  let sesion: Sesion | null = null;
-  try { sesion = JSON.parse(sessionStorage.getItem(FLOW_SESION_KEY) || "null"); } catch { /* login */ }
-  if (!sesion?.access_token || !sesion?.refresh_token) return "https://usapablo.app/auth";
-  const fragmento = new URLSearchParams({ access_token: sesion.access_token, refresh_token: sesion.refresh_token });
-  return "https://usapablo.app/auth/sesion#" + fragmento.toString();
+/**
+ * Puente a la app: con la sesión de esta pestaña pide un pase
+ * (`POST /v1/auth/handoff`) y va a `/auth/sesion#ticket=…` (el ticket viaja en
+ * el fragmento, nunca en una petición). Sin sesión o si el pase falla, al login.
+ */
+export async function urlAppTrasFlow(): Promise<string> {
+  const conPase = await irConPase(appUrl() + "/auth/sesion", null);
+  return conPase ?? appUrl() + "/auth";
 }

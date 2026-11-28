@@ -36,10 +36,10 @@ test("sin storage (Safari privado) nada se rompe", () => {
 
 test("conAfiliado solo decora usapablo.app y conserva query y fragmento", () => conStorage(() => {
   capturarAfiliado("?a=maria");
-  const url = new URL(conAfiliado("https://usapablo.app/auth/sesion?plan=anual#access_token=t"));
+  const url = new URL(conAfiliado("https://usapablo.app/auth/sesion?plan=anual#ticket=t"));
   assert.equal(url.searchParams.get("a"), "maria");
   assert.equal(url.searchParams.get("plan"), "anual");
-  assert.equal(url.hash, "#access_token=t");
+  assert.equal(url.hash, "#ticket=t");
   for (const ajena of ["https://whop.com/checkout/x", "http://usapablo.app/", "/planes", "https://usapablo.app.evil.test/"]) {
     assert.equal(conAfiliado(ajena), ajena);
   }
@@ -52,7 +52,7 @@ test("destinoPagoPablo lleva a desde la URL actual o desde lo guardado", () => {
   conStorage(() => {
     capturarAfiliado("?a=juan");
     assert.equal(new URL(destinoPagoPablo("anual", "")).searchParams.get("a"), "juan");
-    const conSesion = new URL(destinoPagoPablo("mensual", "?a=maria", "", { access_token: "t", refresh_token: "r" }));
+    const conSesion = new URL(destinoPagoPablo("mensual", "?a=maria", "", "ticket-1"));
     assert.equal(conSesion.pathname, "/auth/sesion");
     assert.equal(conSesion.searchParams.get("a"), "maria");
   });
@@ -66,10 +66,12 @@ test("nombreAfiliado: nombre del autorizado, null si no está, y una sola consul
   } });
   try {
     const llamadas: string[] = [];
-    const fetcher = (async (_url: string, init: RequestInit) => {
-      const { p_codigo } = JSON.parse(String(init.body));
-      llamadas.push(p_codigo);
-      return Response.json(p_codigo === "maria.p_23" ? "María" : null);
+    const fetcher = (async (url: string) => {
+      const codigo = decodeURIComponent(String(url).split("/v1/public/affiliates/")[1]);
+      llamadas.push(codigo);
+      return codigo === "maria.p_23"
+        ? Response.json({ name: "María" })
+        : Response.json({ error: { code: "AFFILIATE_NOT_FOUND", message: "No existe." } }, { status: 404 });
     }) as unknown as typeof fetch;
     assert.equal(await nombreAfiliado("maria.p_23", fetcher), "María");
     assert.equal(await nombreAfiliado("maria.p_23", fetcher), "María");

@@ -1,3 +1,5 @@
+import { appOrigin } from "./pabloApi.ts";
+
 /**
  * Precio de lista vs oferta (Sandra 30-oct-2026).
  *
@@ -16,7 +18,8 @@ export const esPauta = (): boolean =>
 
 const esApp = (u: URL) =>
   (u.protocol === "https:" && u.hostname === "usapablo.app") ||
-  (u.protocol === "http:" && u.hostname === "localhost" && u.port === "8080");
+  (u.protocol === "http:" && u.hostname === "localhost" && u.port === "8080") ||
+  u.origin === appOrigin();
 
 /** Agrega `precio=lista` a un enlace de COMPRA hacia la app fuera de pauta. */
 export function conPrecioLista(url: string, pauta: boolean = esPauta()): string {

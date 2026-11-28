@@ -93,9 +93,9 @@ export const WEBINAR_MANDAMIENTOS = {
   plataforma: 'YouTube',
   // Grupo de WhatsApp del webinar
   whatsappUrl: 'https://chat.whatsapp.com/BXhFKSLO1QWApbvAnqJPTo?s=cl&p=i&ilr=0',
-  // Edge function que guarda el contacto en Brevo y envía la bienvenida
-  formEndpoint:
-    'https://mezpfnagkubumzbromsh.supabase.co/functions/v1/registro-webinar',
+  // Campaña en la API de Pablo: POST /v1/public/webinars/{slug}/register
+  // guarda el contacto y manda la bienvenida (fecha y links viven en la API).
+  slug: 'cuatro-mandamientos',
   leadKey: 'pablo_webinar_4mandamientos_lead',
 } as const;
 

@@ -1,16 +1,25 @@
 ---
 // Pop-up gamificado de la moneda (home + posts del blog): a los ~11s en móvil
 // (o 50% de scroll) y con exit-intent en desktop, Pablo ofrece tirar una
-// moneda a cambio de nombre + correo. El volado lo decide la edge function
-// moneda-pablo (50/50 real, determinístico por correo): si gana → código de
-// 50% de descuento en el primer mes, SOLO planes Semanal/Mensual (viaja en
-// usapablo.app/pricing?codigo=… y también llega por correo); si pierde →
-// consuelo: la Plantilla de Presupuesto por correo. Se muestra 1 vez
+// moneda a cambio de nombre + correo. El volado lo decide la API de Pablo
+// (POST /v1/public/coin-flip: aleatorio y guardado, una tirada por persona):
+// si gana → código de 50% de descuento en el primer mes, SOLO planes
+// Semanal/Mensual, que llega SOLO por correo (la API no lo devuelve); si
+// pierde → consuelo: la Plantilla de Presupuesto por correo. Se muestra 1 vez
 // (localStorage); kill-switch remoto con el feature flag `popup-moneda`.
+//
+// APAGADA por defecto (migración a Go, nov-2026): el premio no se puede
+// canjear en ninguna pasarela y la API responde 503 CAMPAIGN_OFF mientras el
+// interruptor `landing.coin_prize` esté apagado. El pop-up solo se programa
+// con PUBLIC_MONEDA_ACTIVA=1 en el build y la campaña `moneda` abierta
+// (GET /v1/public/campaigns/moneda); si aun así llega CAMPAIGN_OFF, avisa y
+// se cierra sin romper nada.
+const monedaActiva = import.meta.env.PUBLIC_MONEDA_ACTIVA === "1";
 ---
 
 <div
   id="moneda-popup"
+  data-activa={monedaActiva ? "1" : "0"}
   class="mp-overlay"
   aria-hidden="true"
   role="dialog"
@@ -104,7 +113,7 @@
       <p class="mp-sub mp-sub--ancho">
         Te ganaste <strong>50% de descuento en tu PRIMER MES</strong> del plan
         Semanal o Mensual (se aplica a tu primer cobro; no vale para el Anual).
-        Este es tu código:
+        Te enviamos tu código por correo:
       </p>
       <div class="mp-codigo" id="mp-codigo" aria-live="polite"></div>
       <a class="mp-cta mp-cta--link" id="mp-premio-link" href="https://usapablo.app/pricing">
@@ -496,8 +505,8 @@
 </style>
 
 <script>
-  const ENDPOINT =
-    "https://mezpfnagkubumzbromsh.supabase.co/functions/v1/moneda-pablo";
+  import { api, esApiError } from "../lib/pabloApi";
+  const RUTA = "/v1/public/coin-flip";
   const KEY_VISTA = "pablo_moneda_vista"; // timestamp del último cierre sin jugar
   const KEY_JUGADO = "pablo_moneda_participado"; // { email, gano }
   const KEY_LEAD_PLANTILLA = "pablo_plantilla_lead"; // prefill si ya dejó datos
@@ -617,15 +626,25 @@
       coin?.classList.add("is-girando");
 
       try {
-        const res = await fetch(ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...datos, eleccion }),
-        });
-        const data = await res.json().catch(() => null);
-        if (!res.ok || !data?.ok) {
-          throw new Error(data?.error ?? "No pudimos tirar la moneda, intenta de nuevo.");
+        let r: { ok: boolean; won: boolean; side: "cara" | "sello" };
+        try {
+          r = await api(RUTA, { method: "POST", body: { name: datos.nombre, email: datos.email, choice: eleccion } });
+        } catch (err) {
+          // Campaña apagada en la API: aviso amable y se cierra (no vuelve a
+          // aparecer en 30 días: KEY_VISTA ya se guardó al abrir).
+          if (esApiError(err, "CAMPAIGN_OFF") || esApiError(err, "CAMPAIGN_CLOSED") || esApiError(err, "CAMPAIGN_NOT_FOUND")) {
+            coin?.classList.remove("is-girando", "is-cara", "is-sello");
+            if (monedaTitulo) monedaTitulo.textContent = "La moneda está descansando";
+            if (monedaSub) monedaSub.textContent = "Por ahora no hay premios. ¡Vuelve pronto!";
+            capture("moneda_flip_off", { code: err.code });
+            setTimeout(cerrar, 2600);
+            return;
+          }
+          throw err;
         }
+        if (!r?.ok) throw new Error("No pudimos tirar la moneda, intenta de nuevo.");
+        // El código del premio NO viaja en la respuesta: llega solo por correo.
+        const data = { gano: r.won === true, resultado: r.side === "sello" ? "sello" : "cara", codigo: null as string | null, premioUrl: "" };
 
         guardar(KEY_JUGADO, { email: datos.email, gano: data.gano, codigo: data.codigo ?? null });
         capture("moneda_flip_result", {
@@ -645,12 +664,12 @@
         setTimeout(() => {
           if (data.gano) {
             const codigoEl = document.getElementById("mp-codigo");
-            if (codigoEl) codigoEl.textContent = data.codigo ?? "";
+            if (codigoEl) codigoEl.textContent = data.codigo ?? datos.email;
             const premioLink = document.getElementById("mp-premio-link") as HTMLAnchorElement | null;
             if (premioLink && data.premioUrl) premioLink.href = data.premioUrl;
             const correoGano = document.getElementById("mp-correo-gano");
             if (correoGano)
-              correoGano.textContent = `También te lo enviamos a ${datos.email} por si acaso.`;
+              correoGano.textContent = `Revisa ${datos.email} (también Promociones o Spam).`;
             mostrarPaso("gano");
           } else {
             if (tituloPerdio)
@@ -699,6 +718,8 @@
     // Solo home y posts del blog (no el índice /blog/).
     const paginaValida = path === "/" || /^\/blog\/[^/]+\/?$/.test(path);
     if (!paginaValida || !overlay) return;
+    // Apagada en el build (PUBLIC_MONEDA_ACTIVA) mientras no haya premio que canjear.
+    if (overlay.dataset.activa !== "1") return;
 
     // Ya jugó: nunca más. Ya lo vio y lo cerró: reaparece a los 30 días.
     if (leer(KEY_JUGADO)) return;
@@ -710,9 +731,15 @@
     if (lead?.nombre && inputNombre) inputNombre.value = lead.nombre;
     if (lead?.email && inputEmail) inputEmail.value = lead.email;
 
+    // Además, la campaña `moneda` tiene que estar abierta en la API.
+    let campanaAbierta = false;
+    void api<{ open?: boolean }>("/v1/public/campaigns/moneda")
+      .then((c) => { campanaAbierta = c?.open === true; })
+      .catch(() => { campanaAbierta = false; });
+
     let abierto = false;
     const intentarAbrir = (trigger: string) => {
-      if (abierto || overlay.classList.contains("is-open")) return;
+      if (abierto || overlay.classList.contains("is-open") || !campanaAbierta) return;
       // Kill-switch remoto: solo un false explícito lo apaga (si PostHog no
       // cargó o el flag no existe, el pop-up se muestra igual).
       try {

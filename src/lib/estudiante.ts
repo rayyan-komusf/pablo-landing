@@ -1,9 +1,11 @@
-// Reglas del formulario de la beca komunitaria (/estudiante). La función
-// solicitud-estudiante (pablo-finance-pal) vuelve a validar todo; esto solo
+// Reglas del formulario de la beca komunitaria (/estudiante). La API de Pablo
+// (GET|POST /v1/public/student-requests) vuelve a validar todo; esto solo
 // avisa antes de enviar.
+import { apiBase } from "./pabloApi.ts";
 
-export const ENDPOINT_ESTUDIANTE =
-  "https://mezpfnagkubumzbromsh.supabase.co/functions/v1/solicitud-estudiante";
+/** GET → `{available}`; POST multipart `registered_email, edu_email,
+ *  accept_data=true, origin?, card` → `{ok:true}`. */
+export const ENDPOINT_ESTUDIANTE = apiBase() + "/v1/public/student-requests";
 
 export const MAX_CARNE_BYTES = 8 * 1024 * 1024; // 8 MB, igual que el servidor
 export const TIPOS_CARNE = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];

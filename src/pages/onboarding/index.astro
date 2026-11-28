@@ -30,6 +30,7 @@ import Step17 from "../../components/onboarding/steps/Step17.astro";
 import Step18 from "../../components/onboarding/steps/Step18.astro";
 import Step18B from "../../components/onboarding/steps/Step18B.astro";
 import StepCuentaPassword from "../../components/onboarding/steps/StepCuentaPassword.astro";
+import StepCuentaCodigo from "../../components/onboarding/steps/StepCuentaCodigo.astro";
 import StepCuentaPago from "../../components/onboarding/steps/StepCuentaPago.astro";
 // Onboarding v2 (Figma «Propuesta v2»)
 import StepCuentaInicio from "../../components/onboarding/steps/StepCuentaInicio.astro";
@@ -72,7 +73,8 @@ import StepPremium from "../../components/onboarding/steps/StepPremium.astro";
   <Step18 />
   <Step18B />
   <StepCuentaPassword />
-  <!-- Después de StepCuentaPassword: su script usa pabloGoogleDisponible. -->
+  <StepCuentaCodigo />
+  <!-- Después de StepCuentaPassword: su script usa pabloGoogleDisponible y pabloCuentaGoogle. -->
   <StepCuentaInicio />
   <StepLoQueHace />
   <StepLograr />

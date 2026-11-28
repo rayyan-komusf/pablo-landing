@@ -82,9 +82,6 @@ const montos = [500, 1000, 2000];
 
   <script is:inline>
     (function () {
-      var SUPABASE_URL = "https://mezpfnagkubumzbromsh.supabase.co";
-      var ANON =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lenBmbmFna3VidW16YnJvbXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM0NDM3NDMsImV4cCI6MjA3OTAxOTc0M30.HsTSJqkzslq4HWxLlIvuFwudrFzkemHELgsi54vIJDw";
       var paso = document.querySelector('[data-step="step-meta"]');
       var estado = { tipo: null, monto: null, otro: false };
       var creando = false;
@@ -174,31 +171,27 @@ const montos = [500, 1000, 2000];
         return id;
       }
 
+      /* Crea la meta en la API (POST /v1/goals) con la sesión del registro.
+       * La llave de idempotencia es la de este intento: un reintento o un doble
+       * toque no crea dos metas. Sin moneda: la API usa la del perfil (Gratis
+       * solo puede crear metas en esa moneda). */
       async function guardarEnPablo(meta) {
         var tokens = await window.pabloCuentaAsegurarSesion?.();
-        if (!tokens || !tokens.access_token) return false;
-        var res = await fetch(SUPABASE_URL + "/rest/v1/rpc/crear_meta_segura", {
+        var api = window.pabloApi;
+        if (!tokens || !api) return false;
+        await api.sesionOnboarding.llamar("/v1/goals", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: ANON,
-            Authorization: "Bearer " + tokens.access_token,
+          idempotencyKey: operacionId(),
+          body: {
+            name: String(meta.nombre).slice(0, 60),
+            kind: "savings",
+            target_minor: Math.round(meta.monto * 100),
+            monthly_amount_minor: Math.round(meta.mensual * 100),
+            term_months: Math.min(600, Math.max(1, meta.meses)),
+            due_on: fechaLimite(meta.meses),
           },
-          body: JSON.stringify({
-            p_meta: {
-              nombre: meta.nombre,
-              tipo_meta: "ahorro",
-              monto_objetivo: meta.monto,
-              monto_mensual: meta.mensual,
-              plazo_meses: meta.meses,
-              cuota_sugerida: meta.mensual,
-              fecha_limite: fechaLimite(meta.meses),
-              moneda_codigo: "PEN",
-            },
-            p_operacion_id: operacionId(),
-          }),
         });
-        return res.ok;
+        return true;
       }
 
       window.pabloMetaCrear = async function () {

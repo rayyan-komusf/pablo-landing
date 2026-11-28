@@ -2,18 +2,24 @@
 <script>
   import { destinoPagoPablo } from "../lib/checkoutApp";
   import { esPauta } from "../lib/precioLista";
+  import { pedirPase } from "../lib/pabloApi";
   const w = window as any;
-  w.abrirCuentaPablo = (plan = "mensual") => {
-    let session = null;
+  let yendo = false;
+  w.abrirCuentaPablo = async (plan = "mensual") => {
+    if (yendo) return;
+    yendo = true;
     let codigo = "";
     try {
-      session = JSON.parse(sessionStorage.getItem("pablo_sesion_tokens") || "null");
       codigo = sessionStorage.getItem("pablo_codigo_descuento") || "";
     } catch { /* La app pedirá iniciar sesión. */ }
+    // Con sesión de la landing (onboarding): pase de un solo uso a la app,
+    // nunca los tokens en la URL. Sin sesión, /pricing pide login.
+    const ticket = await pedirPase();
     // Fuera de pauta el destino lleva precio=lista (la app cobra lista, no la oferta).
-    let url = destinoPagoPablo(plan, location.search, codigo, session, esPauta());
+    let url = destinoPagoPablo(plan, location.search, codigo, ticket, esPauta());
     // Huella del clic (fbc/fbp de Meta + ttclid/ttp de TikTok): la app es otro dominio.
     if (typeof w.pabloConFbc === "function") url = w.pabloConFbc(url);
     location.assign(url);
+    setTimeout(() => { yendo = false; }, 3000);
   };
 </script>

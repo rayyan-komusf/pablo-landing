@@ -4,6 +4,8 @@
  * usapablo.app, que lo manda al checkout de Whop como `affiliate_code`.
  * Último link gana; vence a los 30 días.
  */
+import { apiBase, appOrigin } from "./pabloApi.ts";
+
 export const CLAVE_AFILIADO = "pablo_afiliado";
 const VIGENCIA_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -37,7 +39,8 @@ export function conAfiliado(url: string): string {
   try {
     const destino = new URL(url);
     const codigo = afiliadoVigente();
-    if (!codigo || destino.protocol !== "https:" || destino.hostname !== "usapablo.app") return url;
+    const esApp = (destino.protocol === "https:" && destino.hostname === "usapablo.app") || destino.origin === appOrigin();
+    if (!codigo || !esApp) return url;
     destino.searchParams.set("a", codigo);
     return destino.toString();
   } catch {
@@ -45,18 +48,21 @@ export function conAfiliado(url: string): string {
   }
 }
 
-// Misma anon key pública que usan el onboarding y la app en el navegador.
-const SUPABASE_URL = "https://mezpfnagkubumzbromsh.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lenBmbmFna3VidW16YnJvbXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM0NDM3NDMsImV4cCI6MjA3OTAxOTc0M30.HsTSJqkzslq4HWxLlIvuFwudrFzkemHELgsi54vIJDw";
-
 /**
- * Nombre del afiliado para el aviso «Te recomendó …» (RPC afiliado_publico).
- * null si no está autorizado o no hay red: entonces no se muestra nada. Se
- * guarda por pestaña para no consultar en cada página.
+ * Nombre del afiliado para el aviso «Te recomendó …»
+ * (`GET /v1/public/affiliates/{code}`: solo afiliados ACTIVOS; cualquier otro
+ * código da 404). null si no está autorizado o no hay red: entonces no se
+ * muestra nada. Se guarda por pestaña para no consultar en cada página.
  */
-export async function nombreAfiliado(codigo: string, fetcher: typeof fetch = fetch): Promise<string | null> {
+export async function nombreAfiliado(codigo: string, fetcher: typeof fetch = (u, i) => globalThis.fetch(u, i)): Promise<string | null> {
   const clave = `pablo_afiliado_nombre_${codigo.toLowerCase()}`;
+  const recordar = (valor: string | null) => {
+    try {
+      sessionStorage.setItem(clave, valor ?? "");
+    } catch {
+      // noop
+    }
+  };
   try {
     const previo = sessionStorage.getItem(clave);
     if (previo !== null) return previo || null;
@@ -64,19 +70,19 @@ export async function nombreAfiliado(codigo: string, fetcher: typeof fetch = fet
     // sin sessionStorage: se consulta igual
   }
   try {
-    const res = await fetcher(`${SUPABASE_URL}/rest/v1/rpc/afiliado_publico`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
-      body: JSON.stringify({ p_codigo: codigo }),
+    const res = await fetcher(`${apiBase()}/v1/public/affiliates/${encodeURIComponent(codigo.toLowerCase())}`, {
+      method: "GET",
     });
-    if (!res.ok) return null;
-    const nombre = await res.json();
-    const valido = typeof nombre === "string" && nombre.trim() ? nombre.trim().slice(0, 60) : null;
-    try {
-      sessionStorage.setItem(clave, valido ?? "");
-    } catch {
-      // noop
+    // 404 = no está autorizado: se recuerda para no volver a preguntar.
+    if (res.status === 404) {
+      recordar(null);
+      return null;
     }
+    if (!res.ok) return null;
+    const data = await res.json();
+    const nombre = data?.name;
+    const valido = typeof nombre === "string" && nombre.trim() ? nombre.trim().slice(0, 60) : null;
+    recordar(valido);
     return valido;
   } catch {
     return null;

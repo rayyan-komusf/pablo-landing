@@ -17,7 +17,12 @@
     <script>
       import { urlAppTrasFlow } from "../../lib/flowRetorno";
       const continuar = document.getElementById("flow-continuar") as HTMLAnchorElement;
-      continuar.href = urlAppTrasFlow();
+      // El pase dura 2 minutos: se pide al tocar, no al cargar.
+      continuar.addEventListener("click", async (e) => {
+        e.preventDefault();
+        continuar.setAttribute("aria-busy", "true");
+        location.href = await urlAppTrasFlow();
+      });
       history.replaceState(null, "", location.pathname);
     </script>
   </body>

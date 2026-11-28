@@ -1,0 +1,12 @@
+---
+// Publica el cliente de la API de Pablo (src/lib/pabloApi.ts) como
+// `window.pabloApi` para los scripts inline del onboarding (registro, código,
+// meta y pago), que no pueden importar módulos. Montado en Layout.astro y
+// OnboardingLayout.astro. Los inline solo lo usan al tocar un botón, cuando
+// este módulo ya corrió.
+---
+
+<script>
+  import * as pabloApi from "../lib/pabloApi";
+  (window as any).pabloApi = pabloApi;
+</script>

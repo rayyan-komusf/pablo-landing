@@ -1,16 +1,18 @@
 ---
 import Layout from "../layouts/Layout.astro";
 /**
- * Retorno del checkout de Stripe iniciado desde el onboarding (la cuenta se
- * crea en la landing y va DIRECTO a Stripe, sin pasar por la app).
+ * Retorno del checkout de Stripe que el onboarding abría antes. Stripe ya NO
+ * vende (los pagos son en la app: WHOP/Flow), así que este enlace solo queda
+ * para quien vuelva de un checkout viejo.
  *
- *  - ?estado=exito      → pago confirmado: puente de sesión a usapablo.app
- *                         con los tokens guardados en sessionStorage.
- *  - ?estado=cancelado  → el pago no se completó: mensaje + reintento (crea
- *                         otra Checkout Session con la misma sesión).
+ *  - ?estado=exito      → a /gracias (que entra a la app con sesión).
+ *  - ?estado=cancelado  → mensaje; «Intentar de nuevo» lleva a /pricing de la
+ *                         app con el plan (pase de sesión si hay sesión en la
+ *                         pestaña) y «Entrar a Pablo» abre la app.
  *
- * Los tokens viven en sessionStorage (`pablo_sesion_tokens`, misma pestaña):
- * los deja StepCuentaPassword justo antes de saltar a Stripe.
+ * La sesión vive en sessionStorage (`pablo_sesion_tokens`, misma pestaña) y
+ * pasa a la app con un ticket de un solo uso (POST /v1/auth/handoff), nunca
+ * con los tokens en la URL.
  */
 ---
 
@@ -41,172 +43,74 @@ import Layout from "../layouts/Layout.astro";
     </section>
   </main>
 
-  <script is:inline>
-    (function () {
-      var SUPABASE_URL = "https://mezpfnagkubumzbromsh.supabase.co";
-      var SUPABASE_ANON_KEY =
-        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lenBmbmFna3VidW16YnJvbXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM0NDM3NDMsImV4cCI6MjA3OTAxOTc0M30.HsTSJqkzslq4HWxLlIvuFwudrFzkemHELgsi54vIJDw";
-      var NOMBRE_PLAN = { semanal: "Plan Semanal", mensual: "Plan Mensual", anual: "Plan Anual" };
+  <script>
+    import { appBase, irConPase } from "../lib/pabloApi";
 
-      var params = new URLSearchParams(location.search);
-      var estado = params.get("estado");
-      var plan = params.get("plan");
-      if (plan !== "semanal" && plan !== "mensual" && plan !== "anual") {
-        plan = sessionStorage.getItem("pablo_plan_elegido") || "anual";
-      }
+    const params = new URLSearchParams(location.search);
+    const estado = params.get("estado");
+    let plan = params.get("plan");
+    if (plan !== "semanal" && plan !== "mensual" && plan !== "anual") {
+      plan = sessionStorage.getItem("pablo_plan_elegido") || "anual";
+    }
+    const w = window as any;
 
-      function appBase() {
-        return /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname)
-          ? "http://localhost:8080"
-          : "https://usapablo.app";
-      }
-      function conPhDid(url) {
-        try {
-          var did = window.posthog?.get_distinct_id?.();
-          var salida = url;
-          if (did) {
-            var u = new URL(url);
-            u.searchParams.set("ph_did", did);
-            salida = u.toString();
-          }
-          // Huella del clic de Meta: usapablo.app no ve nuestras cookies.
-          if (window.pabloConFbc) salida = window.pabloConFbc(salida);
-          // Afiliado de Whop (?a=): la app lo manda al checkout.
-          return window.pabloConAfiliado ? window.pabloConAfiliado(salida) : salida;
-        } catch (e) {
-          return url;
+    function conPhDid(url: string) {
+      try {
+        const did = w.posthog?.get_distinct_id?.();
+        let salida = url;
+        if (did) {
+          const u = new URL(url);
+          u.searchParams.set("ph_did", did);
+          salida = u.toString();
         }
+        // Huella del clic de Meta: la app no ve nuestras cookies.
+        if (w.pabloConFbc) salida = w.pabloConFbc(salida);
+        // Afiliado de Whop (?a=): la app lo manda al checkout.
+        return w.pabloConAfiliado ? w.pabloConAfiliado(salida) : salida;
+      } catch {
+        return url;
       }
-      function tokens() {
-        try {
-          return JSON.parse(sessionStorage.getItem("pablo_sesion_tokens") || "null");
-        } catch (e) {
-          return null;
-        }
+    }
+    function track(evento: string, props?: Record<string, unknown>) {
+      try {
+        w.posthog?.capture?.(evento, props || {});
+      } catch {
+        /* sin posthog */
       }
-      function guardarTokens(t) {
-        try {
-          sessionStorage.setItem("pablo_sesion_tokens", JSON.stringify(t));
-        } catch (e) {
-          /* sin storage */
-        }
-      }
-      function track(evento, props) {
-        try {
-          window.posthog?.capture?.(evento, props || {});
-        } catch (e) {
-          /* sin posthog */
-        }
-      }
+    }
 
-      /* Puente de sesión a la app: con tokens entra logueado; sin tokens, al login. */
-      function irALaApp() {
-        var t = tokens();
-        if (t && t.access_token && t.refresh_token) {
-          sessionStorage.removeItem("pablo_sesion_tokens");
-          location.replace(
-            conPhDid(appBase() + "/auth/sesion") +
-              "#access_token=" +
-              encodeURIComponent(t.access_token) +
-              "&refresh_token=" +
-              encodeURIComponent(t.refresh_token)
-          );
-        } else {
-          location.replace(conPhDid(appBase() + "/auth"));
-        }
-      }
+    /* Puente de sesión a la app: con sesión entra logueado (pase de un solo
+     * uso); sin sesión, al login. `query` = destino (plan o dashboard). */
+    async function irALaApp(query: string, sinSesion: string) {
+      const conPase = await irConPase(conPhDid(appBase() + "/auth/sesion" + query));
+      location.replace(conPase ?? conPhDid(appBase() + sinSesion));
+    }
 
-      async function postJson(path, headers, body) {
-        var res = await fetch(SUPABASE_URL + path, {
-          method: "POST",
-          headers: Object.assign({ "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY }, headers),
-          body: JSON.stringify(body),
-        });
-        var data = {};
-        try {
-          data = await res.json();
-        } catch (e) {
-          /* respuesta sin body */
-        }
-        return { ok: res.ok, status: res.status, data: data };
-      }
-
-      /* El access token dura 1h; si el usuario se quedó en Stripe, se refresca. */
-      async function accessTokenVigente() {
-        var t = tokens();
-        if (!t || !t.refresh_token) return null;
-        var r = await postJson("/auth/v1/token?grant_type=refresh_token", {}, {
-          refresh_token: t.refresh_token,
-        });
-        if (r.ok && r.data.access_token) {
-          guardarTokens({ access_token: r.data.access_token, refresh_token: r.data.refresh_token });
-          return r.data.access_token;
-        }
-        return t.access_token || null;
-      }
-
-      async function reintentar() {
-        var btn = document.getElementById("pago-reintentar");
-        var err = document.getElementById("pago-error");
+    if (estado === "exito") {
+      (document.getElementById("pago-exito") as HTMLElement).hidden = false;
+      track("pago_stripe_exitoso", { plan });
+      // A la página de gracias (pedido 28-jul). La sesión queda en
+      // sessionStorage: el botón "Abrir la app" de /gracias hace el puente.
+      // El ?plan= viaja SIEMPRE: /gracias lo usa para el valor del píxel
+      // de conversión (sin él, Meta/TikTok reciben value 0).
+      setTimeout(() => location.replace("/gracias?plan=" + encodeURIComponent(plan!)), 1600);
+    } else if (estado === "cancelado") {
+      (document.getElementById("pago-cancelado") as HTMLElement).hidden = false;
+      track("pago_stripe_cancelado", { plan });
+      const btn = document.getElementById("pago-reintentar") as HTMLButtonElement;
+      btn.addEventListener("click", () => {
         btn.disabled = true;
         btn.textContent = "Preparando tu pago…";
-        err.hidden = true;
-        track("pago_stripe_reintento", { plan: plan });
-
-        try {
-          var token = await accessTokenVigente();
-          if (!token) {
-            // Sin sesión guardada (p. ej. otra pestaña): flujo clásico en la app.
-            location.href = conPhDid(appBase() + "/pricing?plan=" + plan);
-            return;
-          }
-          var r = await postJson(
-            "/functions/v1/stripe-suscripcion",
-            { Authorization: "Bearer " + token },
-            {
-              accion: "checkout",
-              plan: NOMBRE_PLAN[plan],
-              success_url: location.origin + "/pago?estado=exito",
-              cancel_url: location.origin + "/pago?estado=cancelado&plan=" + plan,
-            }
-          );
-          if (r.ok && r.data.url) {
-            location.href = r.data.url;
-            return;
-          }
-          throw new Error(r.data.error || "Checkout sin URL");
-        } catch (e) {
-          console.error("[Pablo] Reintento de pago falló:", e);
-          err.textContent = "No pudimos conectar con el pago. Revisa tu internet e intenta otra vez.";
-          err.hidden = false;
-          btn.disabled = false;
-          btn.textContent = "Intentar de nuevo";
-        }
-      }
-
-      if (estado === "exito") {
-        document.getElementById("pago-exito").hidden = false;
-        track("pago_stripe_exitoso", { plan: plan });
-        // A la página de gracias (pedido 28-jul). Los tokens quedan en
-        // sessionStorage: el botón "Abrir la app" de /gracias hace el
-        // puente de sesión y entra logueado.
-        // El ?plan= viaja SIEMPRE: /gracias lo usa para el valor del píxel
-        // de conversión (sin él, Meta/TikTok reciben value 0).
-        setTimeout(function () {
-          location.replace("/gracias?plan=" + encodeURIComponent(plan));
-        }, 1600);
-      } else if (estado === "cancelado") {
-        document.getElementById("pago-cancelado").hidden = false;
-        track("pago_stripe_cancelado", { plan: plan });
-        document.getElementById("pago-reintentar").addEventListener("click", reintentar);
-        document.getElementById("pago-ir-app").addEventListener("click", function (e) {
-          e.preventDefault();
-          irALaApp();
-        });
-      } else {
-        location.replace("/");
-      }
-    })();
+        track("pago_stripe_reintento", { plan });
+        void irALaApp("?plan=" + plan, "/pricing?plan=" + plan);
+      });
+      document.getElementById("pago-ir-app")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        void irALaApp("?destino=dashboard", "/auth");
+      });
+    } else {
+      location.replace("/");
+    }
   </script>
 </Layout>
 

@@ -1,8 +1,8 @@
 ---
 // Lead magnet de la Plantilla de Presupuesto (post "plantilla-detox-financiero"):
 // intercepta el botón de descarga del post y pide nombre + correo. Los datos
-// van a la edge function suscribir-plantilla (Brevo: lista "Plantilla de
-// Presupuesto" + correo con el link). Tras enviar: confirmación + upsell
+// van a la API de Pablo (POST /v1/public/templates/plantilla-presupuesto/subscribe:
+// lista "Plantilla de Presupuesto" de Brevo + correo con el link). Tras enviar: confirmación + upsell
 // estilo comercial (Pablo con teléfono) que lleva al onboarding.
 ---
 
@@ -452,8 +452,9 @@
 </style>
 
 <script>
-  const ENDPOINT =
-    "https://mezpfnagkubumzbromsh.supabase.co/functions/v1/suscribir-plantilla";
+  import { api } from "../lib/pabloApi";
+  // Campaña de la API: suscribe a la lista y manda el link por correo.
+  const RUTA = "/v1/public/templates/plantilla-presupuesto/subscribe";
   // Id del Google Sheet de la plantilla: solo interceptamos ese link del post.
   const SHEET_ID = "1PvzGpNJavzwq0-mDEzKakf6jmJIiCSX6";
   const STORAGE_KEY = "pablo_plantilla_lead";
@@ -540,15 +541,7 @@
     }
 
     try {
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, email }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(data?.error ?? "No pudimos enviarte la plantilla.");
-      }
+      await api(RUTA, { method: "POST", body: { name: nombre, email } });
 
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ nombre, email }));

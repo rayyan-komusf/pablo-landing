@@ -5,9 +5,11 @@ async function offline(page) {
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.hostname === '127.0.0.1') return route.continue();
+    if (url.hostname === '127.0.0.1') return route.continue(); if (url.pathname === '/v1/auth/handoff') return route.fulfill({ json: { ticket: 'test-ticket', expires_at: '2030-01-01T00:00:00Z' } }); if (url.pathname === '/v1/auth/providers') return route.fulfill({ json: { password: true, google: { web: false, ios: false, android: false }, apple: false } });
     if (['usapablo.app', 'localhost'].includes(url.hostname) && url.pathname === '/auth/sesion') return route.fulfill({ contentType: 'text/html', body: '<p>Puente de sesión de prueba</p>' });
-    if (url.pathname.endsWith('/auth/v1/signup')) return route.fulfill({ json: { access_token: 'test-access', refresh_token: 'test-refresh', user: { id: 'test-user' } } });
+    if (url.pathname === '/v1/auth/signup') { calls.push(url.pathname); return route.fulfill({ status: 201, json: { user_id: 'test-user', verification_required: true, code_sent: true } }); }
+    if (url.pathname === '/v1/auth/email/verify') { calls.push(url.pathname); return route.fulfill({ json: { access_token: 'test-access', access_expires_at: '2030-01-01T00:00:00Z', refresh_token: 'test-refresh', refresh_expires_at: '2030-01-01T00:00:00Z', user_id: 'test-user' } }); }
+    if (url.pathname === '/v1/me') { calls.push(url.pathname); return route.fulfill({ json: {} }); }
     if (url.pathname.includes('/functions/')) calls.push(url.pathname);
     return route.abort();
   });
@@ -29,7 +31,8 @@ for (const width of [390, 1440]) {
   });
 }
 // Onboarding v2 (nov-2026): la cuenta va al inicio (Google o correo). Con
-// correo, tras crearla sigue «Lo que hace Pablo», nunca el pago.
+// correo, tras crearla pide el código de 6 dígitos (API de Go) y sigue «Lo que
+// hace Pablo», nunca el pago. Google queda oculto mientras la API no lo active.
 test('la cuenta con correo se crea al inicio y sigue con lo que hace Pablo, no con el pago', async ({ page }) => {
   const state = await offline(page);
   await page.goto('/onboarding');
@@ -39,18 +42,20 @@ test('la cuenta con correo se crea al inicio y sigue con lo que hace Pablo, no c
     await page.evaluate(() => window.pabloNext());
     return page.locator('[data-step="step-cuenta"]').getAttribute('class');
   }).toMatch(/active/);
-  await expect(page.locator('[data-step="step-cuenta"]').getByRole('button', { name: 'Continuar con Google' })).toBeVisible();
+  await expect(page.locator('[data-step="step-cuenta"]').getByRole('button', { name: 'Continuar con Google' })).toBeHidden();
   await page.locator('[data-step="step-cuenta"]').getByRole('button', { name: 'Continuar con correo' }).click();
   await expect(page.locator('#cuenta-nombre')).toBeVisible();
   await page.locator('#cuenta-nombre').fill('Prueba Gratis');
   await page.locator('#cuenta-correo').fill('prueba@example.test');
   await page.locator('#cuenta-password').fill('test-pass-123');
-  await page.evaluate(() => { window.pabloCuentaAsegurarSesion = async () => ({ access_token: 'test-access', refresh_token: 'test-refresh' }); });
   await page.locator('#cuenta-crear-btn').click();
+  await expect(page.locator('[data-step="step-cuenta-codigo"]')).toHaveClass(/active/);
+  await page.locator('#codigo-input').fill('123456');
+  await page.locator('#codigo-verificar-btn').click();
   await expect(page.locator('[data-step="step-hace-1"]')).toHaveClass(/active/);
   expect(page.url()).toContain('/onboarding');
-  // Solo la medición del registro (CompleteRegistration por CAPI); nada de pagos.
-  await expect.poll(() => state.calls).toEqual(['/functions/v1/meta-registro']);
+  // Alta, código y apellido (PATCH /v1/me); sin meta-registro (lo manda la API) ni pagos.
+  await expect.poll(() => state.calls).toEqual(['/v1/auth/signup', '/v1/auth/email/verify', '/v1/me']);
   expect(state.errors).toEqual([]);
 });
 test('el demo no traba: Continuar está activo sin mandar ningún gasto', async ({ page }) => {
@@ -80,7 +85,7 @@ test('Premium: Seguir con Gratis entra a la app con la cuenta ya creada', async 
   await page.locator('[data-step="step-premium"]').getByRole('button', { name: 'Seguir con Gratis', exact: true }).click();
   await next;
   expect(page.url()).not.toContain('codigo=');
-  expect(page.url()).toContain('access_token=test-access');
+  expect(page.url()).toContain('ticket=test-ticket');
   expect(state.calls).toEqual([]);
   expect(state.errors).toEqual([]);
 });
@@ -100,7 +105,7 @@ test('Premium: Continuar al pago lleva el plan a la app con el precio de oferta'
   await paso.getByRole('button', { name: 'Continuar al pago' }).click();
   await next;
   expect(page.url()).not.toContain('precio=lista');
-  expect(page.url()).toContain('access_token=test-access');
+  expect(page.url()).toContain('ticket=test-ticket');
   expect(state.errors).toEqual([]);
 });
 test('iPhone muestra aviso de App Store y respeta Seguir en la web', async ({ browser }) => {

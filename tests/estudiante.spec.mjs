@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-const endpoint = '**/functions/v1/solicitud-estudiante';
+const endpoint = '**/v1/public/student-requests';
 async function localOnly(page) {
   await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:4325') ? route.continue() : route.abort());
 }
 test('la beca cerrada impide enviar documentos', async ({ page }) => {
   await localOnly(page);
-  await page.route(endpoint, route => route.fulfill({status:503,json:{disponible:false}}));
+  await page.route(endpoint, route => route.fulfill({status:200,json:{available:false}}));
   await page.goto('/estudiante');
   await expect(page.locator('#beca-disponibilidad')).toContainText('disponibles pronto');
   await expect(page.locator('#submit-btn')).toBeDisabled();
@@ -14,7 +14,7 @@ test('la beca cerrada impide enviar documentos', async ({ page }) => {
 test('solo confirma un recibo válido y permite reintentar un error', async ({ page }) => {
   await localOnly(page); let posts=0;
   await page.route(endpoint, route => {
-    if(route.request().method()==='GET') return route.fulfill({json:{disponible:true}});
+    if(route.request().method()==='GET') return route.fulfill({json:{available:true}});
     posts++;
     return route.fulfill({json:posts===1?{}:{ok:true}});
   });
