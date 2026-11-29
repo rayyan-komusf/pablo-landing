@@ -110,10 +110,6 @@ import { PLAN_SEMESTRAL_ACTIVO, PROMO_BLACK_FRIDAY } from "../../../siteConfig";
       window.pabloPremiumPagar = function () {
         sessionStorage.setItem("pablo_plan_elegido", elegido);
         sessionStorage.setItem("pablo_precio_oferta", "1");
-        /* El cartel del Mensual a S/ 2 solo se cumple si la app recibe ?promo=sol (ella decide si aplica);
-         * sin esto, quien venía del onboarding pagaba el Mensual normal. */
-        if (bf && elegido === "mensual") sessionStorage.setItem("pablo_promo", "sol");
-        else sessionStorage.removeItem("pablo_promo");
         sessionStorage.removeItem("pablo_codigo_descuento");
         window.pabloTrack?.("onboarding_plan_selected_for_signup", { plan: elegido });
         window.pabloCuentaIrAlPago?.();
