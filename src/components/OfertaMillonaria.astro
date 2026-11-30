@@ -28,7 +28,7 @@ const { promo } = Astro.props;
 //  header mínimo (solo logo, sin links) — cada link del menú es una fuga.
 // ============================================================
 // CAMBIO 28-jul (pedido de Rodrigo): los CTA ya NO pasan por el embudo de
-// onboarding — van DIRECTO al checkout de la app (usapablo.app/pricing con el
+// onboarding — van DIRECTO al checkout de la app (app.usapablo.com/pricing con el
 // plan preseleccionado; la app pide registro/login y retoma el pago).
 // OJO: siteConfig dice que los trials reales los define la pasarela (mensual
 // 3 días / anual 7) — la página promete "Pago seguro con WHOP" en el
@@ -2286,7 +2286,7 @@ const faqs = [
   )}
 
   <!-- Popup de pago (28-jul): los CTA abren el modal de cuenta + Stripe en
-       la MISMA página (window.abrirCuentaPablo). El href a usapablo.app queda
+       la MISMA página (window.abrirCuentaPablo). El href a app.usapablo.com queda
        de respaldo por si el modal no cargara. -->
   <CuentaModal />
 
@@ -7707,7 +7707,7 @@ const faqs = [
     background: rgba(255, 255, 255, 0.14);
   }
 
-  /* ─── La app de Pablo dentro de la laptop (fiel a usapablo.app) ─── */
+  /* ─── La app de Pablo dentro de la laptop (fiel a app.usapablo.com) ─── */
   .om-app {
     display: grid;
     grid-template-columns: 88px 1fr;
@@ -8835,7 +8835,7 @@ const faqs = [
   // ── Popup de pago (28-jul): todo CTA de checkout abre el modal de
   // cuenta + Stripe EN LA MISMA PÁGINA (CuentaModal expone
   // window.abrirCuentaPablo). Si el modal no cargó, el link navega normal. ──
-  document.querySelectorAll<HTMLAnchorElement>('a[href*="usapablo.app/pricing"]').forEach((a) => {
+  document.querySelectorAll<HTMLAnchorElement>('a[href*="app.usapablo.com/pricing"]').forEach((a) => {
     a.addEventListener('click', (ev) => {
       const abrir = (window as any).abrirCuentaPablo;
       if (typeof abrir !== 'function') return;

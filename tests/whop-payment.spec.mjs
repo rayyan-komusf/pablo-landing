@@ -12,7 +12,7 @@ async function setup(page, withSession = false) {
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue(); if (url.pathname === '/v1/auth/handoff') return route.fulfill({ json: { ticket: 'test-ticket', expires_at: '2030-01-01T00:00:00Z' } }); if (url.pathname === '/v1/auth/providers') return route.fulfill({ json: { password: true, google: { web: false, ios: false, android: false }, apple: false } });
-    if (['usapablo.app', 'localhost'].includes(url.hostname)) return route.fulfill({contentType:'text/html',body:'<h1>App de prueba</h1>'});
+    if (['app.usapablo.com', 'localhost'].includes(url.hostname)) return route.fulfill({contentType:'text/html',body:'<h1>App de prueba</h1>'});
     return route.abort();
   });
   return {bad, errors};
@@ -24,7 +24,7 @@ for (const [plan, id] of [['semanal','weekly'],['mensual','monthly'],['anual','a
   await page.waitForFunction(() => typeof window.abrirCuentaPablo === 'function');
   await expect(page.getByText(/3 días gratis|14 días gratis|prueba gratis/i)).toHaveCount(0);
   await page.locator(`#pricing-${id}-cta`).click();
-  await expect(page).toHaveURL(new RegExp('https://usapablo.app/pricing\\?plan='+plan));
+  await expect(page).toHaveURL(new RegExp('https://app.usapablo.com/pricing\\?plan='+plan));
   expect(new URL(page.url()).searchParams.get('utm_source')).toBe('test');
   expect(state.bad).toEqual([]); expect(state.errors).toEqual([]);
  });
@@ -33,7 +33,7 @@ test('existing landing session is preserved for app checkout',async({page})=>{
  const state = await setup(page,true); await page.goto('/planes');
  await page.waitForFunction(()=>typeof window.abrirCuentaPablo==='function');
  await page.locator('#pricing-monthly-cta').click();
- await expect(page).toHaveURL(/usapablo.app\/auth\/sesion\?plan=mensual/);
+ await expect(page).toHaveURL(/app.usapablo.com\/auth\/sesion\?plan=mensual/);
  const url = new URL(page.url());expect(url.searchParams.get('access_token')).toBe(null);
  expect(new URLSearchParams(url.hash.slice(1)).get('ticket')).toBe('test-ticket');
  expect(state.bad).toEqual([]);
@@ -73,21 +73,21 @@ test('link de afiliado (?a=) viaja a la app en el checkout, los enlaces y el onb
  await page.waitForFunction(() => typeof window.abrirCuentaPablo === 'function' && typeof window.pabloConAfiliado === 'function');
  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pablo_afiliado')).codigo)).toBe('maria.p_23');
  await page.locator('#pricing-monthly-cta').click();
- await expect(page).toHaveURL(/usapablo.app\/pricing\?plan=mensual/);
+ await expect(page).toHaveURL(/app.usapablo.com\/pricing\?plan=mensual/);
  expect(new URL(page.url()).searchParams.get('a')).toBe('maria.p_23');
- // Cualquier <a> a usapablo.app se decora al hacer clic.
+ // Cualquier <a> a app.usapablo.com se decora al hacer clic.
  await page.goto('/planes');
  await page.waitForFunction(() => typeof window.pabloConAfiliado === 'function');
- await page.evaluate(() => { const a = document.createElement('a'); a.id = 'a-app'; a.href = 'https://usapablo.app/'; a.textContent = 'App'; document.body.prepend(a); });
+ await page.evaluate(() => { const a = document.createElement('a'); a.id = 'a-app'; a.href = 'https://app.usapablo.com/'; a.textContent = 'App'; document.body.prepend(a); });
  // "Abrir en pestaña nueva" (contextmenu) también lo lleva.
  await page.locator('#a-app').dispatchEvent('contextmenu');
- expect(await page.locator('#a-app').getAttribute('href')).toBe('https://usapablo.app/?a=maria.p_23');
+ expect(await page.locator('#a-app').getAttribute('href')).toBe('https://app.usapablo.com/?a=maria.p_23');
  await page.locator('#a-app').click();
- await expect(page).toHaveURL(/usapablo.app\/\?a=maria.p_23/);
+ await expect(page).toHaveURL(/app.usapablo.com\/\?a=maria.p_23/);
  // Onboarding: las salidas por JS pasan por pabloCuentaConPhDid.
  await page.goto('/onboarding');
  await page.waitForFunction(() => typeof window.pabloCuentaConPhDid === 'function' && typeof window.pabloConAfiliado === 'function');
- const salida = await page.evaluate(() => window.pabloCuentaConPhDid('https://usapablo.app/auth/sesion?plan=anual'));
+ const salida = await page.evaluate(() => window.pabloCuentaConPhDid('https://app.usapablo.com/auth/sesion?plan=anual'));
  expect(new URL(salida).searchParams.get('a')).toBe('maria.p_23');
  expect(state.bad).toEqual([]); expect(state.errors).toEqual([]);
 });

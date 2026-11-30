@@ -155,7 +155,7 @@ const pixelId = import.meta.env.PUBLIC_TIKTOK_PIXEL_ID;
           };
 
           /**
-           * Agrega la huella de TikTok a una URL de usapablo.app, mismo patrón
+           * Agrega la huella de TikTok a una URL de app.usapablo.com, mismo patrón
            * que pabloConFbc (que además encadena con esta al decorar enlaces).
            * La app la recoge y la reenvía al backend en el checkout.
            */
@@ -183,7 +183,7 @@ const pixelId = import.meta.env.PUBLIC_TIKTOK_PIXEL_ID;
                 var a =
                   e.target &&
                   e.target.closest &&
-                  e.target.closest('a[href^="https://usapablo.app"]');
+                  e.target.closest('a[href^="https://app.usapablo.com"]');
                 if (!a) return;
                 a.href = window.pabloConTtclid(a.href);
               } catch (err) {

@@ -11,7 +11,7 @@ ARG PUBLIC_FORM_ENDPOINT
 ARG PUBLIC_POSTHOG_KEY
 ARG PUBLIC_POSTHOG_HOST
 # API de Pablo (Go) y web app. Sin valor: https://api.usapablo.com y
-# https://usapablo.app. PUBLIC_MONEDA_ACTIVA=1 enciende el pop-up de la moneda.
+# https://app.usapablo.com. PUBLIC_MONEDA_ACTIVA=1 enciende el pop-up de la moneda.
 ARG PUBLIC_PABLO_API_URL
 ARG PUBLIC_PABLO_APP_URL
 ARG PUBLIC_MONEDA_ACTIVA

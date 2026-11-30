@@ -3,7 +3,7 @@
 Cambios vinculados a la integración de Whop en `pablo-finance-pal`:
 
 - Conserva `_fbc` completo durante siete días y captura `fbclid` incluso cuando el script remoto del pixel tarda o está bloqueado.
-- Solo decora enlaces HTTPS al dominio exacto `usapablo.app`.
+- Solo decora enlaces HTTPS al dominio exacto `app.usapablo.com`.
 - PageView incorpora `page_location` y `page_path` del documento actual, sin copiar query ni fragmento a esos campos. La URL nativa del pixel mantiene su comportamiento estándar.
 - El clic previo en el selector de planes se llama `CheckoutPlanSelected`. `InitiateCheckout` lo confirma el backend cuando existe un checkout de Whop listo.
 - La exclusión del popup de moneda para `utm_medium=paid` ya estaba implementada; la prueba ejecuta ese mismo control.

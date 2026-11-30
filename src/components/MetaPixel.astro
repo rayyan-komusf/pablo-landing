@@ -53,9 +53,9 @@ const pixelId = import.meta.env.PUBLIC_META_PIXEL_ID;
       </noscript>
 
       <script is:inline>
-        // Cross-domain: la app (usapablo.app) es OTRO dominio y no comparte
+        // Cross-domain: la app (app.usapablo.com) es OTRO dominio y no comparte
         // cookies con este, así que ahí el `_fbc` no existe. Como TODOS los
-        // botones de compra llevan a usapablo.app/pricing, sin esto la venta
+        // botones de compra llevan a app.usapablo.com/pricing, sin esto la venta
         // llega a Meta sin saber de qué anuncio vino — por más que el Purchase
         // del webhook funcione perfecto. Mismo mecanismo que ya usa ?ph_did=
         // para PostHog (ver PostHogSnippet.astro).
@@ -99,7 +99,7 @@ const pixelId = import.meta.env.PUBLIC_META_PIXEL_ID;
           window.pabloFbCookies();
 
           /**
-           * Agrega la huella del clic a una URL de usapablo.app. Se manda el
+           * Agrega la huella del clic a una URL de app.usapablo.com. Se manda el
            * valor COMPLETO de la cookie (fb.1.<ts>.<fbclid>), no el fbclid
            * pelado: conserva el timestamp real del clic, que es lo que Meta
            * cruza. La app lo reenvía al backend en el checkout.
@@ -112,7 +112,7 @@ const pixelId = import.meta.env.PUBLIC_META_PIXEL_ID;
           window.pabloConFbc = function (url) {
             try {
               var target = new URL(url, location.href);
-              if (target.protocol !== "https:" || target.hostname !== "usapablo.app" || target.username || target.password || target.port) return url;
+              if (target.protocol !== "https:" || (target.hostname !== "app.usapablo.com" && target.hostname !== "usapablo.app") || target.username || target.password || target.port) return url;
               var salida = url;
               var c = window.pabloFbCookies();
               if (c.fbc || c.fbp) {
@@ -136,7 +136,7 @@ const pixelId = import.meta.env.PUBLIC_META_PIXEL_ID;
                 var a =
                   e.target &&
                   e.target.closest &&
-                  e.target.closest('a[href^="https://usapablo.app"]');
+                  e.target.closest('a[href^="https://app.usapablo.com"]');
                 if (!a) return;
                 a.href = window.pabloConFbc(a.href);
               } catch (err) {

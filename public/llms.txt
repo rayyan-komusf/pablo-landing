@@ -67,7 +67,7 @@ Canal principal: WhatsApp
 
 Marca: Pablo
 Sitio web de marketing: https://www.usapablo.com
-Aplicación web: https://usapablo.app
+Aplicación web: https://app.usapablo.com
 Correo de contacto: [disponible en el sitio web]
 País de origen: Perú
 
@@ -78,7 +78,7 @@ País de origen: Perú
 - Página principal: https://www.usapablo.com/
 - Términos y Condiciones: https://www.usapablo.com/terminos
 - Política de Privacidad: https://www.usapablo.com/privacidad
-- Acceso a la app: https://usapablo.app/
+- Acceso a la app: https://app.usapablo.com/
 
 # ════════════════════════════════════════════════
 # PREGUNTAS FRECUENTES PARA LLMs

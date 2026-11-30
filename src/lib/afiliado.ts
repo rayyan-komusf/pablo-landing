@@ -1,7 +1,7 @@
 /**
  * Link de afiliado de Whop: `usapablo.com/?a=<codigo>` (el mismo `a` de los
  * links de Whop). Se guarda aquí y viaja como `?a=` en cada salto a
- * usapablo.app, que lo manda al checkout de Whop como `affiliate_code`.
+ * app.usapablo.com, que lo manda al checkout de Whop como `affiliate_code`.
  * Último link gana; vence a los 30 días.
  */
 import { apiBase, appOrigin } from "./pabloApi.ts";
@@ -34,12 +34,12 @@ export function afiliadoVigente(): string | null {
   return null;
 }
 
-/** Agrega `a` a una URL de usapablo.app; cualquier otra URL sale igual. */
+/** Agrega `a` a una URL de app.usapablo.com; cualquier otra URL sale igual. */
 export function conAfiliado(url: string): string {
   try {
     const destino = new URL(url);
     const codigo = afiliadoVigente();
-    const esApp = (destino.protocol === "https:" && destino.hostname === "usapablo.app") || destino.origin === appOrigin();
+    const esApp = (destino.protocol === "https:" && ["app.usapablo.com", "usapablo.app"].includes(destino.hostname)) || destino.origin === appOrigin();
     if (!codigo || !esApp) return url;
     destino.searchParams.set("a", codigo);
     return destino.toString();

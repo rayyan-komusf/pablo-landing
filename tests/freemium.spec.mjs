@@ -6,7 +6,7 @@ async function offline(page) {
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.hostname === '127.0.0.1') return route.continue(); if (url.pathname === '/v1/auth/handoff') return route.fulfill({ json: { ticket: 'test-ticket', expires_at: '2030-01-01T00:00:00Z' } }); if (url.pathname === '/v1/auth/providers') return route.fulfill({ json: { password: true, google: { web: false, ios: false, android: false }, apple: false } });
-    if (['usapablo.app', 'localhost'].includes(url.hostname) && url.pathname === '/auth/sesion') return route.fulfill({ contentType: 'text/html', body: '<p>Puente de sesión de prueba</p>' });
+    if (['app.usapablo.com', 'localhost'].includes(url.hostname) && url.pathname === '/auth/sesion') return route.fulfill({ contentType: 'text/html', body: '<p>Puente de sesión de prueba</p>' });
     if (url.pathname === '/v1/auth/signup') { calls.push(url.pathname); return route.fulfill({ status: 201, json: { user_id: 'test-user', verification_required: true, code_sent: true } }); }
     if (url.pathname === '/v1/auth/email/verify') { calls.push(url.pathname); return route.fulfill({ json: { access_token: 'test-access', access_expires_at: '2030-01-01T00:00:00Z', refresh_token: 'test-refresh', refresh_expires_at: '2030-01-01T00:00:00Z', user_id: 'test-user' } }); }
     if (url.pathname === '/v1/me') { calls.push(url.pathname); return route.fulfill({ json: {} }); }

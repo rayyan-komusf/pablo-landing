@@ -75,14 +75,14 @@ const POSTHOG_UI_HOST = "https://us.posthog.com";
         capture_pageleave: true,
       });
 
-      // Cross-domain: la app (usapablo.app) no comparte cookies con este
+      // Cross-domain: la app (app.usapablo.com) no comparte cookies con este
       // dominio, así que los enlaces hacia ella llevan el distinct_id por URL
       // (?ph_did=...) y la app lo usa como bootstrap para unir el recorrido.
       document.addEventListener(
         "click",
         function (e) {
           try {
-            var a = e.target && e.target.closest && e.target.closest('a[href^="https://usapablo.app"]');
+            var a = e.target && e.target.closest && e.target.closest('a[href^="https://app.usapablo.com"]');
             if (!a || !window.posthog || typeof window.posthog.get_distinct_id !== "function") return;
             var did = window.posthog.get_distinct_id();
             if (!did) return;

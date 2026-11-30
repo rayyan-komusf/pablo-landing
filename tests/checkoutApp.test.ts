@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { destinoPagoPablo } from "../src/lib/checkoutApp.ts";
 for (const plan of ["semanal", "mensual", "anual"]) test(`checkout ${plan} goes to authenticated app`, () => {
   const url = new URL(destinoPagoPablo(plan, "?utm_source=instagram&utm_campaign=septiembre"));
-  assert.equal(url.origin, "https://usapablo.app"); assert.equal(url.pathname, "/pricing");
+  assert.equal(url.origin, "https://app.usapablo.com"); assert.equal(url.pathname, "/pricing");
   assert.equal(url.searchParams.get("plan"), plan); assert.equal(url.searchParams.get("utm_source"), "instagram");
   assert.equal(url.hash, "");
 });
@@ -19,7 +19,7 @@ test("con pase de sesión: ticket y next en el fragmento, nunca tokens ni ticket
 });
 test("untrusted plan and search cannot change payment destination", () => {
   const url = new URL(destinoPagoPablo("https://attacker.test", "?redirect=https://attacker.test"));
-  assert.equal(url.origin, "https://usapablo.app"); assert.equal(url.searchParams.get("plan"), "mensual");
+  assert.equal(url.origin, "https://app.usapablo.com"); assert.equal(url.searchParams.get("plan"), "mensual");
   assert.equal(url.searchParams.get("redirect"), null);
 });
 test("fuera de pauta el destino lleva precio=lista (también en next); en pauta, no", () => {

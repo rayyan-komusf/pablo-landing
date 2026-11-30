@@ -41,7 +41,7 @@ export const PROMO_BLACK_FRIDAY = {
   cuentaHastaISO: '2026-11-30T00:00:00-05:00',
   finISO: '2026-12-01T00:00:00-05:00',
   enlace:
-    'https://usapablo.app/pricing?plan=mensual&promo=sol&continuar=1' +
+    'https://app.usapablo.com/pricing?plan=mensual&promo=sol&continuar=1' +
     '&utm_source=landing&utm_medium=banner&utm_campaign=blackfriday2026&utm_content=banner-superior',
 } as const;
 
@@ -102,16 +102,16 @@ export const WEBINAR_MANDAMIENTOS = {
 // ============================================================
 //  APP LINKS
 // ============================================================
-export const APP_URL = 'https://usapablo.app/';
+export const APP_URL = 'https://app.usapablo.com/';
 
 // ============================================================
 //  CHECKOUT — WHOP en la app, con sesión y sin prueba gratuita.
 // ============================================================
 export const CHECKOUT_URLS = {
-  weekly: 'https://usapablo.app/pricing?plan=semanal',
-  monthly: 'https://usapablo.app/pricing?plan=mensual',
-  annual_trial: 'https://usapablo.app/pricing?plan=anual', // Alias histórico, sin trial.
-  annual_no_trial: 'https://usapablo.app/pricing?plan=anual',
+  weekly: 'https://app.usapablo.com/pricing?plan=semanal',
+  monthly: 'https://app.usapablo.com/pricing?plan=mensual',
+  annual_trial: 'https://app.usapablo.com/pricing?plan=anual', // Alias histórico, sin trial.
+  annual_no_trial: 'https://app.usapablo.com/pricing?plan=anual',
 };
 
 // URL de la app en el App Store (la pasó Rodrigo el 19-ago).

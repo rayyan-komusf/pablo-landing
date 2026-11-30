@@ -131,7 +131,7 @@ values
 ```
 
 3. Repartir el link en el correo:
-   `https://usapablo.app/pricing?codigo=ANUAL50`
+   `https://app.usapablo.com/pricing?codigo=ANUAL50`
    (o `https://usapablo.com/onboarding?codigo=ANUAL50`)
 
 Alternativa sin SQL: **Table Editor → Insert row** y llenar el formulario.

@@ -1,6 +1,6 @@
 ---
 // Link de afiliado de Whop (?a=, ver src/lib/afiliado.ts): se guarda en
-// cualquier página y se agrega a todo enlace a usapablo.app antes de que el
+// cualquier página y se agrega a todo enlace a app.usapablo.com antes de que el
 // navegador lo siga: clic, clic central/ctrl+clic y "abrir en pestaña nueva"
 // (contextmenu). Las navegaciones por JS lo agregan con window.pabloConAfiliado.
 // Mismo punto agrega `precio=lista` a los enlaces de compra fuera de pauta.
@@ -36,7 +36,7 @@
     }
   }
   const decorar = (e: Event) => {
-    const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="https://usapablo.app"]') : null;
+    const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="https://app.usapablo.com"]') : null;
     if (a) a.href = decorarUrl(a.href);
   };
   for (const evento of ["click", "auxclick", "contextmenu"]) document.addEventListener(evento, decorar, true);

@@ -20,12 +20,12 @@ test('blocked Meta script still preserves full fbc across landing pages and the 
   assert.match(saved, /^fb\.1\.\d{13}\.AdClick_123$/);
   const next = run('https://www.usapablo.com/onboarding', storage);
   assert.equal(next.pabloFbCookies().fbc, saved);
-  const checkout = new URL(next.pabloConFbc('https://usapablo.app/pricing?plan=mensual'));
+  const checkout = new URL(next.pabloConFbc('https://app.usapablo.com/pricing?plan=mensual'));
   assert.equal(checkout.searchParams.get('fbc'), saved); assert.equal(checkout.searchParams.get('plan'), 'mensual');
 });
 test('attribution does not leak to another site or a lookalike app hostname', () => {
   const app = run('https://www.usapablo.com/?fbclid=click');
-  for (const url of ['https://attacker.test','https://usapablo.app.attacker.test','https://usapablo.app@attacker.test']) assert.equal(app.pabloConFbc(url), url);
+  for (const url of ['https://attacker.test','https://app.usapablo.com.attacker.test','https://app.usapablo.com@attacker.test']) assert.equal(app.pabloConFbc(url), url);
 });
 test('expired attribution and malformed click ids are discarded', () => {
   const storage = new Map([['pablo_fb_atribucion_v1', JSON.stringify({ ts: Date.now()-8*86400000, fbc:'fb.1.1791216000000.old' })]]);

@@ -31,16 +31,16 @@ test("el afiliado vence a los 30 días", () => conStorage((store) => {
 test("sin storage (Safari privado) nada se rompe", () => {
   capturarAfiliado("?a=maria");
   assert.equal(afiliadoVigente(), null);
-  assert.equal(conAfiliado("https://usapablo.app/pricing"), "https://usapablo.app/pricing");
+  assert.equal(conAfiliado("https://app.usapablo.com/pricing"), "https://app.usapablo.com/pricing");
 });
 
-test("conAfiliado solo decora usapablo.app y conserva query y fragmento", () => conStorage(() => {
+test("conAfiliado solo decora app.usapablo.com y conserva query y fragmento", () => conStorage(() => {
   capturarAfiliado("?a=maria");
-  const url = new URL(conAfiliado("https://usapablo.app/auth/sesion?plan=anual#ticket=t"));
+  const url = new URL(conAfiliado("https://app.usapablo.com/auth/sesion?plan=anual#ticket=t"));
   assert.equal(url.searchParams.get("a"), "maria");
   assert.equal(url.searchParams.get("plan"), "anual");
   assert.equal(url.hash, "#ticket=t");
-  for (const ajena of ["https://whop.com/checkout/x", "http://usapablo.app/", "/planes", "https://usapablo.app.evil.test/"]) {
+  for (const ajena of ["https://whop.com/checkout/x", "http://app.usapablo.com/", "/planes", "https://app.usapablo.com.evil.test/"]) {
     assert.equal(conAfiliado(ajena), ajena);
   }
 }));

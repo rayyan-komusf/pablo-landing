@@ -38,7 +38,7 @@ test("el puente no inicia otro checkout: pide un pase y lo entrega solo en el fr
     return Response.json({ ticket: "pase-1", expires_at: "2026-11-28T00:02:00Z" });
   }) as unknown as typeof fetch;
   const url = new URL(await urlAppTrasFlow());
-  assert.equal(url.origin, "https://usapablo.app");
+  assert.equal(url.origin, "https://app.usapablo.com");
   assert.equal(url.pathname, "/auth/sesion");
   assert.equal(url.search, "");
   const hash = new URLSearchParams(url.hash.slice(1));
@@ -53,11 +53,11 @@ test("sin sesión o si el pase falla, va al login sin llamar de más", async () 
   await fixture(async () => {
     let calls = 0;
     globalThis.fetch = (async () => { calls++; return Response.json({}); }) as unknown as typeof fetch;
-    assert.equal(await urlAppTrasFlow(), "https://usapablo.app/auth");
+    assert.equal(await urlAppTrasFlow(), "https://app.usapablo.com/auth");
     assert.equal(calls, 0);
   }, null);
   await fixture(async () => {
     globalThis.fetch = (async () => Response.json({ error: { code: "RATE_LIMITED", message: "x" } }, { status: 429 })) as unknown as typeof fetch;
-    assert.equal(await urlAppTrasFlow(), "https://usapablo.app/auth");
+    assert.equal(await urlAppTrasFlow(), "https://app.usapablo.com/auth");
   });
 });

@@ -17,7 +17,7 @@
  */
 
 export const API_POR_DEFECTO = "https://api.usapablo.com";
-export const APP_POR_DEFECTO = "https://usapablo.app";
+export const APP_POR_DEFECTO = "https://app.usapablo.com";
 
 // En Node (tests) import.meta.env no existe: por eso el `?.`.
 const ENV: Record<string, string | undefined> = (import.meta as any).env ?? {};
@@ -30,7 +30,7 @@ export function apiBase(): string {
 const esLocal = () =>
   typeof location !== "undefined" && /^(localhost|127\.0\.0\.1|192\.168\.)/.test(location.hostname);
 
-/** URL de la web app (`PUBLIC_PABLO_APP_URL`; sin valor, usapablo.app). */
+/** URL de la web app (`PUBLIC_PABLO_APP_URL`; sin valor, app.usapablo.com). */
 export function appUrl(): string {
   const url = String(ENV.PUBLIC_PABLO_APP_URL ?? "").trim();
   return (url || APP_POR_DEFECTO).replace(/\/+$/, "");

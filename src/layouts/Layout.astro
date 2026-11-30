@@ -162,7 +162,7 @@ const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
           // onboarding (que ofrece Gratis), igual que el orgánico. Solo el
           // afiliado, que no ofrece Gratis, sigue yendo a /planes.
           var base = contenido.endsWith("-pago")
-            ? "https://usapablo.app/pricing?plan=mensual&continuar=1"
+            ? "https://app.usapablo.com/pricing?plan=mensual&continuar=1"
             : esAfiliado && !recorridoPauta
               ? "/planes"
               : "/onboarding";

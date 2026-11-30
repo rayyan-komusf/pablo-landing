@@ -3,7 +3,7 @@ import { appOrigin } from "./pabloApi.ts";
 /**
  * Precio de lista vs oferta (Sandra 30-oct-2026).
  *
- * La app (usapablo.app) cobra por defecto la OFERTA: mensual con 3 días de
+ * La app (app.usapablo.com) cobra por defecto la OFERTA: mensual con 3 días de
  * prueba y anual a S/120. Es lo que ven la pauta (html.pauta) y quien ya
  * tiene cuenta. El tráfico orgánico de la landing paga la LISTA (semanal S/7,
  * mensual S/20 sin prueba, anual S/200): todo enlace de compra hacia la app
@@ -17,7 +17,7 @@ export const esPauta = (): boolean =>
   typeof document !== "undefined" && document.documentElement.classList.contains("pauta");
 
 const esApp = (u: URL) =>
-  (u.protocol === "https:" && u.hostname === "usapablo.app") ||
+  (u.protocol === "https:" && ["app.usapablo.com", "usapablo.app"].includes(u.hostname)) ||
   (u.protocol === "http:" && u.hostname === "localhost" && u.port === "8080") ||
   u.origin === appOrigin();
 
