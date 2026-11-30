@@ -1,0 +1,323 @@
+---
+// BannerBlackFriday.astro
+// Black Friday 2026 (pedido de Rodrigo, 27-nov): que todo el que entre a
+// usapablo.com sepa que la promo está corriendo. Franja arriba de todo con la
+// oferta del sol (primer mes de Premium a S/ 2, luego S/ 20 al mes) y una
+// cuenta regresiva en vivo hasta el cierre.
+//
+// La ventana vive en siteConfig.PROMO_BLACK_FRIDAY y se evalúa EN EL CLIENTE:
+// el banner aparece y desaparece solo, sin redeploy. Debe coincidir con
+// `app_config.oferta_sol` de la app (desde/hasta), que es quien decide si el
+// precio de S/ 2 existe de verdad.
+//
+// El enlace abre directo el pago del sol en la app. Sin sesión, la app pide
+// crear la cuenta (con el texto del S/ 2) y vuelve al pago. Si la persona ya
+// tuvo Premium, la app le avisa que la promo no aplica y no cobra otro precio.
+//
+// Mientras se ve, deja su alto en --promo-alto (en <html>) para que el hero
+// siga entrando en la primera pantalla y la barra que baja al hacer scroll
+// (BannerSticky) se acomode debajo en vez de taparlo.
+import { PROMO_BLACK_FRIDAY } from '../siteConfig';
+---
+
+<a
+  href={PROMO_BLACK_FRIDAY.enlace}
+  class="bf-banner"
+  id="bf-banner"
+  hidden
+  aria-label="Black Friday: tu primer mes de Premium a S/ 2. Ver la oferta"
+>
+  <div class="bf-banner__inner">
+    <p class="bf-banner__oferta">
+      <span class="bf-banner__sello">Black Friday</span>
+      <span class="bf-banner__texto"><span class="bf-largo">Tu primer mes</span><span class="bf-corto">Primer mes</span> de Premium a <strong>S/&nbsp;2</strong></span>
+    </p>
+
+    <div class="bf-banner__cierre">
+      <span class="bf-banner__termina">Termina en</span>
+      <span class="bf-banner__reloj" aria-hidden="true">
+        <span class="bf-celda" id="bf-dias-celda"><b id="bf-dias">0</b><i>d</i></span>
+        <span class="bf-celda"><b id="bf-horas">00</b><i>h</i></span>
+        <span class="bf-celda"><b id="bf-minutos">00</b><i>m</i></span>
+        <span class="bf-celda"><b id="bf-segundos">00</b><i>s</i></span>
+      </span>
+      <span class="bf-banner__cta">Lo quiero <span aria-hidden="true">›</span></span>
+    </div>
+  </div>
+</a>
+
+<style>
+  .bf-banner {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    display: block;
+    text-decoration: none;
+    color: #fff;
+    background: linear-gradient(100deg, #0c0d26 0%, #1a1b4b 55%, #0c0d26 100%);
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(90deg, #d9480f 0%, #d9480f 50%, #3b5bdb 50%, #3b5bdb 100%) 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bf-banner__texto {
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .bf-banner[hidden] {
+    display: none;
+  }
+
+  .bf-banner__inner {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 18px;
+    flex-wrap: wrap;
+  }
+
+  .bf-banner__oferta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-family: var(--font-display, 'Outfit'), sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .bf-banner__sello {
+    flex: none;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #f5a623;
+    color: #0c0d26;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .bf-banner__texto strong {
+    color: #ffc83d;
+    font-weight: 800;
+  }
+
+  .bf-banner__cierre {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display, 'Outfit'), sans-serif;
+  }
+
+  .bf-banner__termina {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .bf-banner__reloj {
+    display: flex;
+    gap: 4px;
+  }
+
+  .bf-celda {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 1px;
+    min-width: 38px;
+    padding: 3px 6px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .bf-celda[hidden] {
+    display: none;
+  }
+
+  .bf-celda b {
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+
+  .bf-celda i {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .bf-banner__cta {
+    margin-left: 4px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #fff;
+    color: #0c0d26;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 0 #c9c9d6;
+    transition: transform 120ms ease;
+  }
+
+  .bf-banner:hover .bf-banner__cta {
+    transform: translateY(-1px);
+  }
+
+  .bf-banner:focus-visible {
+    outline: 3px solid #ffc83d;
+    outline-offset: -3px;
+  }
+
+  /* Celular: dos renglones (oferta arriba, reloj y botón abajo). */
+  @media (max-width: 640px) {
+    .bf-banner__inner {
+      padding: 7px 12px 8px;
+      gap: 6px;
+    }
+    .bf-banner__oferta {
+      font-size: 14px;
+      gap: 8px;
+    }
+    .bf-banner__sello {
+      font-size: 11px;
+      padding: 3px 7px;
+    }
+    .bf-banner__termina {
+      font-size: 12px;
+    }
+    .bf-celda {
+      min-width: 34px;
+      padding: 2px 5px;
+    }
+    .bf-celda b {
+      font-size: 15px;
+    }
+    .bf-banner__cta {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+  }
+
+  .bf-corto {
+    display: none;
+  }
+
+  /* En mayúsculas el texto largo no entra en un celular: va el corto. */
+  @media (max-width: 379px) {
+    .bf-banner__oferta {
+      font-size: 13px;
+      gap: 6px;
+    }
+    .bf-banner__texto {
+      letter-spacing: 0;
+    }
+  }
+
+  @media (max-width: 339px) {
+    .bf-banner__oferta {
+      font-size: 12px;
+      gap: 5px;
+    }
+    .bf-banner__sello {
+      font-size: 10px;
+      padding: 3px 6px;
+      letter-spacing: 0.05em;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .bf-largo {
+      display: none;
+    }
+    .bf-corto {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .bf-banner__termina,
+    .bf-largo {
+      display: none;
+    }
+    .bf-corto {
+      display: inline;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ bfInicio: PROMO_BLACK_FRIDAY.inicioISO, bfCuentaHasta: PROMO_BLACK_FRIDAY.cuentaHastaISO, bfFin: PROMO_BLACK_FRIDAY.finISO }}>
+  (function () {
+    var inicio = Date.parse(bfInicio);
+    var fin = Date.parse(bfFin);
+    var cuentaHasta = Date.parse(bfCuentaHasta);
+    var banner = document.getElementById('bf-banner');
+    if (!banner) return;
+
+    var raiz = document.documentElement;
+    var diasCelda = document.getElementById('bf-dias-celda');
+    var dias = document.getElementById('bf-dias');
+    var horas = document.getElementById('bf-horas');
+    var minutos = document.getElementById('bf-minutos');
+    var segundos = document.getElementById('bf-segundos');
+    var timer = null;
+    var observador = null;
+
+    function dosCifras(n) { return n < 10 ? '0' + n : String(n); }
+
+    function medir() {
+      raiz.style.setProperty('--promo-alto', banner.hidden ? '0px' : banner.offsetHeight + 'px');
+    }
+
+    function apagar() {
+      banner.hidden = true;
+      if (timer) clearInterval(timer);
+      if (observador) observador.disconnect();
+      medir();
+    }
+
+    function actualizar() {
+      var ahora = Date.now();
+      if (ahora < inicio || ahora >= fin) { apagar(); return false; }
+
+      // Primero cuenta hasta el cierre anunciado; pasado ese, hasta el real.
+      var objetivo = ahora < cuentaHasta ? cuentaHasta : fin;
+      var total = Math.floor((objetivo - ahora) / 1000);
+      var d = Math.floor(total / 86400);
+      diasCelda.hidden = d === 0;
+      dias.textContent = String(d);
+      horas.textContent = dosCifras(Math.floor((total % 86400) / 3600));
+      minutos.textContent = dosCifras(Math.floor((total % 3600) / 60));
+      segundos.textContent = dosCifras(total % 60);
+      return true;
+    }
+
+    if (!actualizar()) return;
+    banner.hidden = false;
+    medir();
+    if (window.ResizeObserver) {
+      observador = new ResizeObserver(medir);
+      observador.observe(banner);
+    } else {
+      addEventListener('resize', medir, { passive: true });
+    }
+    timer = setInterval(actualizar, 1000);
+
+    banner.addEventListener('click', function () {
+      try {
+        window.posthog && window.posthog.capture('black_friday_banner_clicked', {
+          pagina: location.pathname,
+          scroll_y: Math.round(window.scrollY),
+        });
+      } catch (e) {}
+    });
+  })();
+</script>

@@ -298,14 +298,15 @@ const annualCheckoutUrl = FREE_TRIAL ? CHECKOUT_URLS.annual_trial : CHECKOUT_URL
                 Lleva tus finanzas al siguiente nivel con herramientas avanzadas y una experiencia a tu medida.
               </p>
               <div class="plan-price">
-                <span class="plan-amount">S/.20</span>
-                <span class="plan-period">/mensuales</span>
+                <span class="plan-amount"><span class="bf-no">S/.20</span><span class="bf-si"><s style="font-size:.5em;opacity:.55;margin-right:6px">S/.20</s>S/.2</span></span>
+                <span class="plan-period"><span class="bf-no">/mensuales</span><span class="bf-si">el primer mes</span></span>
               </div>
               <ul class="plan-features">
                 <li>
                   <svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B2C64" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span class="precio-lista" data-pm-swap="Paga con Yape o tarjeta · cobro al confirmar">Paga con Yape o tarjeta · cobro al confirmar</span>
-                  <span class="precio-oferta"><strong>3 días de prueba</strong> · registras tu tarjeta y hoy no se cobra nada</span>
+                  <span class="precio-lista bf-no" data-pm-swap="Paga con Yape o tarjeta · cobro al confirmar">Paga con Yape o tarjeta · cobro al confirmar</span>
+                  <span class="precio-oferta bf-no"><strong>3 días de prueba</strong> · registras tu tarjeta y hoy no se cobra nada</span>
+                  <span class="bf-si"><strong>Black Friday</strong> · primer mes a S/ 2, luego S/ 20 al mes</span>
                 </li>
                 <li data-promo-millonaria hidden>
                   <svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B2C64" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -349,11 +350,15 @@ const annualCheckoutUrl = FREE_TRIAL ? CHECKOUT_URLS.annual_trial : CHECKOUT_URL
                    checkout de WHOP (Sandra 10-ago). En pauta el mensual trae
                    3 días de prueba (Sandra 30-oct): la tarjeta se registra hoy
                    y el primer cobro llega al día 4. -->
-              <p class="plan-cta-nota precio-lista">
+              <p class="plan-cta-nota bf-si">
+                Hoy pagas S/ 2 por tu primer mes. Luego S/ 20 al mes, y
+                cancelas cuando quieras.
+              </p>
+              <p class="plan-cta-nota precio-lista bf-no">
                 El primer cobro se realiza al confirmar, con Yape o tarjeta.
                 Cancelas cuando quieras.
               </p>
-              <p class="plan-cta-nota precio-oferta">
+              <p class="plan-cta-nota precio-oferta bf-no">
                 Hoy no pagas nada. Si cancelas antes del día 4, no se te cobra;
                 si sigues, son S/.20 al mes.
               </p>

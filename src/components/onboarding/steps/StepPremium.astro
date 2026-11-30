@@ -1,5 +1,5 @@
 ---
-import { PLAN_SEMESTRAL_ACTIVO } from "../../../siteConfig";
+import { PLAN_SEMESTRAL_ACTIVO, PROMO_BLACK_FRIDAY } from "../../../siteConfig";
 /* Onboarding v2 · Premium (Figma «Propuesta v2», pantalla 13).
  * Tres planes: 1 mes S/ 20 con 3 días de prueba, 6 meses S/ 100 con 1 mes
  * gratis y 1 año S/ 120 (antes S/ 240). Son los precios de OFERTA que ya
@@ -22,9 +22,13 @@ import { PLAN_SEMESTRAL_ACTIVO } from "../../../siteConfig";
 
       <div class="v2-premium__planes" role="radiogroup" aria-label="Planes Premium">
         <button type="button" class="v2-oferta__plan selected" data-premium-plan="mensual" role="radio" aria-checked="true" onclick="pabloPremiumElegir('mensual')">
-          <span class="v2-oferta__fila"><strong>1 mes</strong><strong>S/ 20</strong></span>
-          <span class="v2-oferta__detalle">S/ 5 por semana · Cobro al confirmar</span>
-          <span class="v2-premium__verde">3 días de prueba</span>
+          <span class="v2-oferta__etiqueta" data-bf-si style="display:none">🔥 BLACK FRIDAY · PRIMER MES A S/ 2</span>
+          <span class="v2-oferta__fila" data-bf-no><strong>1 mes</strong><strong>S/ 20</strong></span>
+          <span class="v2-oferta__fila" data-bf-si style="display:none"><strong>1 mes</strong><span><s>S/ 20</s> <strong>S/ 2</strong></span></span>
+          <span class="v2-oferta__detalle" data-bf-no>S/ 5 por semana · Cobro al confirmar</span>
+          <span class="v2-oferta__detalle" data-bf-si style="display:none">Tu primer mes a S/ 2 · luego S/ 20 al mes</span>
+          <span class="v2-premium__verde" data-bf-no>3 días de prueba</span>
+          <span class="v2-premium__verde" data-bf-si style="display:none">Solo por Black Friday</span>
         </button>
 
         <button
@@ -64,15 +68,30 @@ import { PLAN_SEMESTRAL_ACTIVO } from "../../../siteConfig";
     <button type="button" class="cuenta-link v2-link-bajo" data-ab-show="onboarding-gratis:sin_gratis" onclick="pabloEntrarSinPagar('step-premium')">Ahora no, entrar a mi cuenta</button>
   </footer>
 
-  <script is:inline>
+  <script is:inline define:vars={{ bfInicio: PROMO_BLACK_FRIDAY.inicioISO, bfFin: PROMO_BLACK_FRIDAY.finISO }}>
     (function () {
       var paso = document.querySelector('[data-step="step-premium"]');
       var elegido = "mensual";
+      /* Black Friday (oferta del sol): dentro de la ventana el Mensual dice
+       * S/ 2 el primer mes, que es lo que cobra la app a quien nunca tuvo
+       * Premium (pedido de Rodrigo, 28-nov). Se evalúa en el cliente, igual
+       * que el banner: se apaga solo al cerrar la ventana. */
+      var ahora = Date.now();
+      var bf = ahora >= Date.parse(bfInicio) && ahora < Date.parse(bfFin);
+      if (bf) {
+        paso.querySelectorAll("[data-bf-si]").forEach(function (x) { x.style.display = ""; });
+        paso.querySelectorAll("[data-bf-no]").forEach(function (x) { x.style.display = "none"; });
+      }
       var NOTAS = {
-        mensual: "Primer cobro al confirmar. Luego S/ 20 al mes, y cancelas cuando quieras.",
+        mensual: bf
+          ? "Hoy pagas S/ 2 por tu primer mes. Luego S/ 20 al mes, y cancelas cuando quieras."
+          : "Primer cobro al confirmar. Luego S/ 20 al mes, y cancelas cuando quieras.",
         semestral: "Pagas S/ 100 una vez y usas Pablo Premium 7 meses.",
         anual: "Pagas S/ 120 una vez por todo el año. Garantía de 14 días.",
       };
+
+      var notaInicial = paso.querySelector("[data-premium-nota]");
+      if (notaInicial) notaInicial.textContent = NOTAS[elegido];
 
       window.pabloPremiumElegir = function (plan) {
         var b = paso.querySelector('[data-premium-plan="' + plan + '"]');

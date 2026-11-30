@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import IosInstallPrompt from "../components/IosInstallPrompt.astro";
 import SubscribeModal from "../components/SubscribeModal.astro";
-import CountdownBanner from "../components/CountdownBanner.astro";
+import BannerBlackFriday from "../components/BannerBlackFriday.astro";
 import PostHogSnippet from "../components/PostHogSnippet.astro";
 import AbTests from "../components/AbTests.astro";
 import IconExperiment from "../components/IconExperiment.astro";
@@ -10,12 +10,12 @@ import Atribucion from "../components/Atribucion.astro";
 import Afiliado from "../components/Afiliado.astro";
 import MetaPixel from "../components/MetaPixel.astro";
 import TikTokPixel from "../components/TikTokPixel.astro";
-import { IS_LIVE } from "../siteConfig";
+import { IS_LIVE, PROMO_BLACK_FRIDAY } from "../siteConfig";
 
 interface Props {
   title?: string;
   description?: string;
-  /** Oculta el CountdownBanner global (default false — solo landings de campaña como /webinardespues). */
+  /** Oculta el banner de promo global (BannerBlackFriday) (default false — solo landings de campaña como /webinardespues). */
   hideBanner?: boolean;
   /** Propiedad conservada para las páginas de campaña; la promoción terminó. */
   hideMoneda?: boolean;
@@ -96,7 +96,17 @@ const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
       html:not(.afiliado):not(.ab-onboarding-gratis-sin_gratis) .sin-gratis { display: none !important; }
       html.pauta .precio-lista { display: none !important; }
       html:not(.pauta) .precio-oferta { display: none !important; }
+      /* Black Friday (oferta del sol, 28-nov): dentro de la ventana se ven los
+         textos `.bf-si` (primer mes a S/ 2) y se esconden los `.bf-no`. */
+      html:not(.bf) .bf-si { display: none !important; }
+      html.bf .bf-no { display: none !important; }
     </style>
+    <script is:inline define:vars={{ bfInicio: PROMO_BLACK_FRIDAY.inicioISO, bfFin: PROMO_BLACK_FRIDAY.finISO }}>
+      (function () {
+        var t = Date.now();
+        if (t >= Date.parse(bfInicio) && t < Date.parse(bfFin)) document.documentElement.classList.add("bf");
+      })();
+    </script>
 
     <!-- Diferir terceros que no escriben la _fbc (Sandra 10-ago-2026): GTM,
          TikTok carga tras el load + requestIdleCallback. PostHog inicia antes para el A/B. El pixel
@@ -274,7 +284,7 @@ const pageUrl = new URL(Astro.url.pathname, siteUrl).href;
     <IconExperiment />
   </head>
   <body>
-    {!hideBanner && <CountdownBanner />}
+    {!hideBanner && <BannerBlackFriday />}
     <slot />
     <IosInstallPrompt />
     {IS_LIVE && <SubscribeModal />}

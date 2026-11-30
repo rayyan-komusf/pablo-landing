@@ -45,7 +45,7 @@ import { CTA, IS_LIVE, APP_URL } from "../../siteConfig";
                 <span data-ab-hide="landing-hero-copy:whatsapp">{CTA.label}</span>
                 <span data-ab-show="landing-hero-copy:whatsapp">Pruébalo gratis</span>
               </span>
-              <span class="sin-gratis">Empieza ahora · S/20 al mes</span>
+              <span class="sin-gratis"><span class="bf-no">Empieza ahora · S/20 al mes</span><span class="bf-si">Primer mes a S/ 2 · Black Friday</span></span>
             </a>
           ) : (
             <button
@@ -72,7 +72,7 @@ import { CTA, IS_LIVE, APP_URL } from "../../siteConfig";
    * nada de otras secciones a la vista sin scrollear, como Duolingo. */
   .hero {
     background: #ffffff;
-    min-height: max(540px, calc(100dvh - 72px));
+    min-height: max(540px, calc(100dvh - 72px - var(--promo-alto, 0px)));
     height: auto;
     padding-block: 32px;
     display: flex;
@@ -188,7 +188,7 @@ import { CTA, IS_LIVE, APP_URL } from "../../siteConfig";
    * quedan anclados en la parte de abajo. ── */
   @media (max-width: 768px) {
     .hero {
-      min-height: max(560px, calc(100dvh - 72px));
+      min-height: max(560px, calc(100dvh - 72px - var(--promo-alto, 0px)));
       height: auto;
       align-items: stretch;
       padding-block: 4px 14px;
@@ -242,7 +242,7 @@ import { CTA, IS_LIVE, APP_URL } from "../../siteConfig";
      * Con --w=340 → font-size=14px = tamaño base. Con --w=189 → 7.78px,
      * y todo el interior se reduce proporcionalmente. */
     .hero :global(.hphone) {
-      --w: clamp(170px, min(58vw, calc((100svh - 340px) / 1.94)), 260px);
+      --w: clamp(170px, min(58vw, calc((100svh - 340px - var(--promo-alto, 0px)) / 1.94)), 260px);
       font-size: calc(var(--w) * 0.0412);
     }
   }
