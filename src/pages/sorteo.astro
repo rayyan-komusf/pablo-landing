@@ -2,11 +2,36 @@
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import V from '../components/SorteoVal.astro';
+
+/*
+ * Valores del sorteo que Rodrigo todavía tiene que confirmar.
+ * Llenar la página es editar SOLO este objeto: cada entrada es
+ * { v: valor, ok: false }. Mientras ok sea false, se ve entre corchetes y
+ * resaltado en la página. Al confirmar un valor: poner el texto definitivo
+ * en `v` y `ok: true`. NO publicar mientras quede algún ok: false.
+ */
+const S = {
+  hora: { v: '19:00', ok: false },                         // hora del sorteo (1-dic, Lima)
+  cuenta: { v: '@rodrigo.al.millon', ok: false },          // cuenta de Instagram del vivo
+  modelo: { v: 'modelo exacto', ok: false },               // AirPods 4, con o sin cancelación de ruido
+  horaSalida: { v: 'hora', ok: false },                    // límite para NO SORTEO, 1-dic
+  responsable: { v: 'PENDIENTE: nombre y cargo', ok: false },
+  herramienta: { v: 'PENDIENTE: herramienta', ok: false }, // generador de números al azar
+  lugar: { v: 'PENDIENTE: lugar en Lima', ok: false },
+  alcance: { v: 'PENDIENTE: Lima Metropolitana / todo el Perú', ok: false },
+  oportunidad: { v: 'Cada cuenta tiene una (1) oportunidad, sea gratuita o Premium.', ok: false },
+  plazoGanador: { v: '5 días calendario', ok: false },
+  plazoEntrega: { v: '15 días calendario', ok: false },
+  guarda: { v: '60 días', ok: false },
+  huella: { v: 'se publica el 1-dic antes del sorteo', ok: false },
+  cuentasN: { v: 'se publica el 1-dic antes del sorteo', ok: false },
+};
 ---
 
 <Layout
-  title="Bases del sorteo AirPods 4 con Pablo"
-  description="Bases del sorteo «AirPods 4 con Pablo»: quién participa, cómo participar, premio, sorteo, entrega y datos personales."
+  title="Sorteo de AirPods 4 entre los usuarios de Pablo"
+  description="Sorteo de unos AirPods 4 entre los usuarios de Pablo: quién participa, cuándo es, huella de la lista y bases completas."
 >
   <Navbar />
 
@@ -16,96 +41,138 @@ import Footer from '../components/Footer.astro';
       <nav class="legal-breadcrumb" aria-label="Breadcrumb">
         <a href="/">Inicio</a>
         <span>›</span>
-        <span>Bases del sorteo</span>
+        <span>Sorteo</span>
       </nav>
 
-      <div class="legal-header">
-        <div class="legal-badge">📄 Documento Legal</div>
-        <h1 class="legal-title">Bases del sorteo «AirPods 4 con Pablo»</h1>
+      <div class="sorteo-intro">
+        <h1 class="legal-title">Sorteo de unos AirPods 4 entre los usuarios de Pablo</h1>
       </div>
+
+      <div class="sorteo-resumen">
+        <ul>
+          <li><strong>Quién participa:</strong> toda cuenta de Pablo creada hasta el lunes 30 de noviembre de 2026 a las 23:59 (hora de Lima). Mayores de 18 años, residentes en el Perú. Si tienes cuenta, ya participas: no tienes que hacer nada.</li>
+          <li><strong>Es gratis:</strong> no tienes que comprar, pagar, seguir, comentar ni compartir. La cuenta se crea gratis en <a href="https://usapablo.com/onboarding?plan=free">usapablo.com/onboarding?plan=free</a> hasta el lunes 30 de noviembre a las 23:59.</li>
+          <li><strong>Cuándo y dónde:</strong> martes 1 de diciembre de 2026, a las <V c={S.hora} />, hora de Lima, en vivo por Instagram en <V c={S.cuenta} />.</li>
+          <li><strong>El premio:</strong> un par de AirPods 4 <V c={S.modelo} />, nuevo y en su caja.</li>
+          <li><strong>Si ganas:</strong> te escribimos al correo de tu cuenta, y por WhatsApp si tienes tu número en Pablo, dentro de las 48 horas. Pablo nunca te pedirá pagos ni claves.</li>
+        </ul>
+        <p>Si prefieres no participar, escribe NO SORTEO a pablo@usapablo.com desde el correo de tu cuenta antes del martes 1 de diciembre a las <V c={S.horaSalida} />.</p>
+      </div>
+
+      <section class="sorteo-huella" aria-labelledby="huella-titulo">
+        <h2 id="huella-titulo">Huella de la lista</h2>
+        <dl>
+          <div>
+            <dt>Huella (SHA-256) de la lista</dt>
+            <dd><V c={S.huella} /></dd>
+          </div>
+          <div>
+            <dt>Cuentas que participan (N)</dt>
+            <dd><V c={S.cuentasN} /></dd>
+          </div>
+        </dl>
+        <p>Con la huella puedes comprobar después que la lista no cambió. La lista no se publica porque tiene códigos internos de cuenta.</p>
+      </section>
+
+      <h2 class="bases-titulo">Bases del sorteo «AirPods 4 con Pablo»</h2>
 
       <article class="legal-content">
 
         <section>
-          <h2>1. Organizador</h2>
-          <p>Komu AI Software Development Empresa Individual de Responsabilidad Limitada (Komu AI E.I.R.L.), RUC 20616368185, con domicilio en Calle Luis Felipe Villarán 120, San Isidro, Lima. Creadora de Pablo; en adelante, «Pablo». Contacto: team@usapablo.com. Responsable del sorteo: [nombre y cargo].</p>
+          <h3>1. Organizador</h3>
+          <p>Komu AI Software Development E.I.R.L. (Komu AI E.I.R.L.), RUC 20616368185, con domicilio en Calle Luis Felipe Villarán 120, San Isidro, Lima, creadora de Pablo (en adelante, «Pablo»). Contacto: team@usapablo.com. Responsable del sorteo: <V c={S.responsable} />.</p>
         </section>
         <section>
-          <h2>2. Vigencia</h2>
-          <p>Del [día de publicación] de noviembre de 2026 al 30 de noviembre de 2026, a las 23:59, hora de Lima.</p>
+          <h3>2. Qué sorteo es</h3>
+          <p>Es el sorteo de un par de AirPods 4 entre los usuarios de Pablo que anunciamos el 15 de noviembre de 2026. Estas bases regulan solo este sorteo.</p>
         </section>
         <section>
-          <h2>3. Quién participa</h2>
+          <h3>3. Vigencia</h3>
+          <p>Del 15 de noviembre de 2026 al lunes 30 de noviembre de 2026 a las 23:59, hora de Lima. El sorteo es el martes 1 de diciembre de 2026.</p>
+        </section>
+        <section>
+          <h3>4. Quién participa</h3>
           <ul>
-            <li>Toda persona mayor de 18 años, residente en el Perú, que tenga una cuenta activa en Pablo al 30 de noviembre de 2026 a las 23:59. Entra quien ya era usuario antes de estas bases y quien se registra durante la vigencia.</li>
-            <li>Participar es gratis: no hace falta comprar ni pagar una suscripción.</li>
-            <li>Los usuarios que ya tenían cuenta pueden no participar respondiendo «NO SORTEO» a [canal del aviso] antes del cierre.</li>
-            <li>No participan los trabajadores ni los socios de Komu AI E.I.R.L., ni sus familiares directos.</li>
+            <li>Toda persona mayor de 18 años, residente en el Perú, que tenga una cuenta de Pablo creada hasta el lunes 30 de noviembre de 2026 a las 23:59, hora de Lima.</li>
+            <li>Participa quien ya era usuario antes del anuncio y quien creó su cuenta después.</li>
+            <li>Una cuenta por persona.</li>
+            <li>No participan los trabajadores ni los socios de Komu AI E.I.R.L., ni sus familiares directos, ni las cuentas internas, de prueba o bloqueadas.</li>
           </ul>
         </section>
         <section>
-          <h2>4. Cómo participar</h2>
+          <h3>5. Cómo se participa</h3>
           <ul>
-            <li>Si ya eres usuario de Pablo, ya participas.</li>
-            <li>Si no, regístrate gratis en Pablo en [usapablo.com/…] antes del cierre. Puedes pedir el enlace comentando «FINDE» en la publicación de @rodrigo.al.millon, pero comentar no es requisito.</li>
-            <li>Cada persona participa una sola vez, con un solo número de WhatsApp.</li>
-            <li>Recomendación, no requisito: apenas entres, mándale a Pablo tu primer gasto.</li>
+            <li>Si tienes una cuenta de Pablo creada dentro del plazo del punto 4, ya participas. No tienes que hacer nada más.</li>
+            <li>Participar es gratis. No hace falta comprar nada, pagar una suscripción, seguir una cuenta, comentar ni compartir.</li>
+            <li>La cuenta se crea gratis en <a href="https://usapablo.com/onboarding?plan=free">usapablo.com/onboarding?plan=free</a>. Comentar una publicación no es un requisito para participar.</li>
+            <li><V c={S.oportunidad} /></li>
           </ul>
         </section>
         <section>
-          <h2>5. Premio</h2>
+          <h3>6. Si no quieres participar</h3>
           <ul>
-            <li>Un (1) par de AirPods 4 [modelo exacto: con o sin cancelación activa de ruido], nuevos y en su caja.</li>
+            <li>Responde NO SORTEO al correo en el que te avisamos de este sorteo, o escribe NO SORTEO a pablo@usapablo.com desde el correo de tu cuenta de Pablo.</li>
+            <li>Lo puedes hacer hasta el martes 1 de diciembre de 2026 a las <V c={S.horaSalida} />, hora de Lima. Tu cuenta sale de la lista antes de que se calcule su huella (punto 8).</li>
+            <li>Salirte del sorteo no cambia tu cuenta. Tampoco es lo mismo que darte de baja de nuestros correos.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>7. Premio</h3>
+          <ul>
+            <li>Un (1) par de AirPods 4 <V c={S.modelo} />, nuevo y en su caja.</li>
             <li>No se cambia por dinero ni por otro producto.</li>
-            <li>Apple no patrocina ni organiza este sorteo.</li>
+            <li>Apple no patrocina, avala ni organiza este sorteo.</li>
           </ul>
         </section>
         <section>
-          <h2>6. Sorteo</h2>
+          <h3>8. Cómo se elige al ganador</h3>
+          <p>Para que cualquiera pueda comprobar que la lista no se tocó:</p>
+          <ol>
+            <li><strong>Lista.</strong> Después del cierre del lunes 30 de noviembre a las 23:59 se congela la lista de cuentas que cumplen el punto 4, sin las que pidieron salir (punto 6). La lista solo tiene un código interno por cuenta, sin nombres, correos ni teléfonos. Se ordena y se numera del 1 al N, donde N es el total de cuentas que participan.</li>
+            <li><strong>Huella.</strong> Se calcula la huella digital (SHA-256) del archivo de la lista. La huella y el número N se publican en usapablo.com/sorteo antes de que empiece el sorteo. La lista no se publica.</li>
+            <li><strong>Sorteo en vivo.</strong> El martes 1 de diciembre de 2026 a las <V c={S.hora} />, hora de Lima, en una transmisión en vivo por Instagram, en la cuenta <V c={S.cuenta} />. En pantalla se ven la fecha, la hora, N, la huella y un generador de números al azar (<V c={S.herramienta} />), que saca tres números distintos entre 1 y N: el ganador, el primer suplente y el segundo suplente.</li>
+            <li><strong>Grabación y acta.</strong> El sorteo se graba completo, en una sola toma. Queda un acta con la fecha y la hora, N, la huella, los tres números, los tres códigos de cuenta, quién lo hizo y el enlace al video.</li>
+            <li><strong>Una persona gana una sola vez.</strong> Si un suplente resulta ser la misma persona que el ganador, se saca otro número.</li>
+          </ol>
+        </section>
+        <section>
+          <h3>9. Cómo avisamos al ganador</h3>
           <ul>
-            <li>El 1 de diciembre de 2026, a las [hora], hora de Lima.</li>
-            <li>Se hace con [herramienta de sorteo aleatorio] entre todas las cuentas que cumplen el punto 3.</li>
-            <li>Se transmite o graba en [Instagram Live / video publicado].</li>
-            <li>Se sacan un ganador y dos suplentes.</li>
+            <li>Dentro de las 48 horas siguientes al sorteo, Pablo le escribe al correo de su cuenta, y también por WhatsApp si tiene un número guardado en Pablo.</li>
+            <li>El ganador tiene <V c={S.plazoGanador} /> para responder, mostrar su DNI o carné de extranjería, acreditar que reside en el Perú y aceptar estas bases.</li>
+            <li>Si no responde a tiempo, no cumple estas bases o no acredita su identidad, el premio pasa al primer suplente, con las mismas condiciones, y luego al segundo.</li>
+            <li>Pablo nunca pide pagos, claves ni datos de tarjetas para entregar el premio.</li>
           </ul>
         </section>
         <section>
-          <h2>7. Aviso y verificación</h2>
+          <h3>10. Entrega</h3>
           <ul>
-            <li>Pablo escribe al ganador por WhatsApp, al número de su cuenta, dentro de las 48 horas siguientes al sorteo.</li>
-            <li>El ganador tiene [5] días calendario para responder y mostrar su DNI o carné de extranjería, con domicilio en el Perú, y para aceptar estas bases.</li>
-            <li>Si no responde, no cumple las bases o no acredita su identidad, el premio pasa al primer suplente, y luego al segundo.</li>
-          </ul>
-        </section>
-        <section>
-          <h2>8. Entrega</h2>
-          <ul>
-            <li>Dentro de [15] días desde la verificación.</li>
-            <li>En [lugar en Lima] o por envío sin costo a [Lima Metropolitana / todo el Perú].</li>
+            <li>Dentro de los <V c={S.plazoEntrega} /> desde que se verifica al ganador.</li>
+            <li>En <V c={S.lugar} /> o por envío sin costo para el ganador a <V c={S.alcance} />.</li>
             <li>El ganador firma una constancia de recepción.</li>
           </ul>
         </section>
         <section>
-          <h2>9. Datos personales</h2>
+          <h3>11. Datos personales</h3>
           <ul>
-            <li>Para el sorteo, Pablo usa solo un identificador de tu cuenta, y tu número de WhatsApp para avisarte si ganas. No comparte esos datos con nadie.</li>
-            <li>Si ganas, antes de recibir el premio autorizas expresamente el uso de tu nombre, DNI y dirección para verificar tu identidad y entregarte el premio.</li>
-            <li>Publicaremos tu nombre o tu usuario de Instagram solo si lo aceptas.</li>
-            <li>Los datos de verificación se guardan hasta [60] días después de la entrega.</li>
-            <li>Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición en team@usapablo.com (Ley 29733).</li>
+            <li>Para el sorteo, Pablo usa solo un código interno de tu cuenta. Para avisarte si ganas, usa el correo de tu cuenta y tu número de WhatsApp si lo tienes guardado. No comparte esos datos con nadie.</li>
+            <li>Si ganas, antes de recibir el premio autorizas expresamente el uso de tu nombre, tu DNI o carné de extranjería y tu dirección, solo para verificar tu identidad y entregarte el premio.</li>
+            <li>Publicaremos tu nombre o tu usuario de Instagram solo si lo aceptas por separado.</li>
+            <li>Los datos de verificación se guardan hasta <V c={S.guarda} /> después de la entrega y luego se eliminan.</li>
+            <li>Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición escribiendo a team@usapablo.com (Ley 29733).</li>
           </ul>
         </section>
         <section>
-          <h2>10. Instagram</h2>
-          <p>Esta promoción no está patrocinada, avalada ni administrada por Instagram ni por Meta, ni está asociada a ellos. Al participar, liberas a Instagram de toda responsabilidad. La información que entregas va a Pablo, no a Instagram.</p>
+          <h3>12. Instagram</h3>
+          <p>Esta promoción no está patrocinada, avalada ni administrada por Instagram ni por Meta, ni está asociada a ellos. Al participar, liberas a Instagram de toda responsabilidad. La información de tu cuenta la trata Pablo, no Instagram.</p>
         </section>
         <section>
-          <h2>11. Cambios</h2>
-          <p>Si un caso de fuerza mayor obliga a cambiar la fecha del sorteo, Pablo lo avisa por los mismos canales, sin perjudicar a quienes ya participan. Lo no previsto lo resuelve Pablo de buena fe.</p>
+          <h3>13. Cambios</h3>
+          <p>Si un caso de fuerza mayor obliga a cambiar la fecha o la hora del sorteo, Pablo lo avisa en usapablo.com/sorteo y por los mismos canales en que se anunció, sin perjudicar a quienes ya participan. Lo no previsto lo resuelve Pablo de buena fe.</p>
         </section>
         <section>
-          <h2>12. Aceptación</h2>
-          <p>Estas bases están publicadas en [usapablo.com/sorteo]. Registrarse o seguir participando después del aviso implica aceptarlas.</p>
+          <h3>14. Aceptación y dónde están las bases</h3>
+          <p>Estas bases están publicadas en usapablo.com/sorteo. Participar después de conocerlas implica aceptarlas. El ganador las acepta de forma expresa antes de recibir el premio (punto 9).</p>
         </section>
 
       </article>
@@ -279,6 +346,112 @@ import Footer from '../components/Footer.astro';
     color: var(--color-brand, #2B2C64);
     font-weight: 600;
     text-decoration: underline;
+  }
+
+
+  .sorteo-intro {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .sorteo-intro .legal-title {
+    margin-bottom: 12px;
+  }
+
+  .sorteo-resumen {
+    background: white;
+    border: 1px solid #E5E3F0;
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 28px;
+  }
+
+  .sorteo-resumen ul {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 14px;
+  }
+
+  .sorteo-resumen li,
+  .sorteo-resumen p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--color-body, #5C5E84);
+  }
+
+  .sorteo-resumen p:last-child {
+    margin: 0;
+  }
+
+  .sorteo-resumen strong {
+    color: var(--color-heading, #1A1B4B);
+  }
+
+  .sorteo-huella {
+    background: var(--color-heading, #1A1B4B);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 48px;
+  }
+
+  .sorteo-huella h2 {
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin: 0 0 12px;
+  }
+
+  .sorteo-huella dl {
+    margin: 0 0 12px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .sorteo-huella dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-amber, #FFB800);
+  }
+
+  .sorteo-huella dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: white;
+    word-break: break-word;
+  }
+
+  .sorteo-huella p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+  }
+
+  .legal-content ol {
+    padding-left: 22px;
+  }
+
+  .legal-content section h3 {
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-size: 17px;
+    color: var(--color-heading, #1A1B4B);
+    margin: 0 0 10px;
+  }
+
+  .legal-content li strong,
+  .legal-content p strong {
+    color: var(--color-heading, #1A1B4B);
+  }
+
+  .bases-titulo {
+    font-family: var(--font-heading, 'Outfit', sans-serif);
+    font-size: clamp(22px, 4vw, 28px);
+    color: var(--color-heading, #1A1B4B);
+    margin: 0 0 24px;
+    text-align: center;
   }
 
   @media (max-width: 768px) {

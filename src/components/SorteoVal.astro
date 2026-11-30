@@ -1,0 +1,16 @@
+---
+// Valor del sorteo: si `ok` es false se ve como marcador entre corchetes
+// resaltado (pendiente de confirmar por Rodrigo). Con `ok: true` sale limpio.
+interface Props { c: { v: string; ok: boolean } }
+const { c } = Astro.props;
+---
+{c.ok ? c.v : <mark class="sorteo-pend" title="Pendiente de confirmar">[{c.v}]</mark>}
+<style is:global>
+  .sorteo-pend {
+    background: #FFF3C4;
+    color: #7A4B00;
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 600;
+  }
+</style>
